@@ -1,0 +1,1482 @@
+{
+  "baseline_id": "equitylens-phase5a1.1-baseline-2026-12-23",
+  "generated_at": "2026-12-23T13:20:39.126431+00:00",
+  "alembic_head": "0011_phase4_governance",
+  "strictly_frozen_directories": [
+    "backend/app",
+    "backend/alembic",
+    "backend/tests",
+    "backend/scripts"
+  ],
+  "exclusions": [
+    "backend/.env",
+    "__pycache__",
+    ".pytest_cache",
+    ".venv",
+    "node_modules",
+    "frontend/dist",
+    "*.pyc"
+  ],
+  "non_secret_effective_runtime_config": {
+    "GEMINI_ENABLED": true,
+    "GEMINI_MODEL": "gemini-3.5-flash-lite",
+    "GEMINI_FALLBACK_MODEL": "gemini-3.1-flash-lite",
+    "GEMINI_FALLBACK_MODELS": "gemini-3.1-flash-lite,gemini-3.5-flash",
+    "GEMINI_CANDIDATE_ORDER": [
+      "gemini-3.5-flash-lite",
+      "gemini-3.1-flash-lite",
+      "gemini-3.5-flash"
+    ],
+    "GEMINI_TIMEOUT_SECONDS": 15,
+    "GEMINI_MAX_RETRIES": 2,
+    "GEMINI_RPM_LIMIT": 15,
+    "GEMINI_RPD_LIMIT": 500,
+    "GEMINI_DAILY_TOKEN_BUDGET": 500000,
+    "AUTO_COMPREHENSIVE_RESEARCH_ENABLED": true,
+    "DATA_CACHE_EXPIRY_MINUTES": 60,
+    "NEWS_CACHE_EXPIRY_MINUTES": 30,
+    "METHODOLOGY_VERSIONS": {
+      "FUNDAMENTAL": "fund-v5-wave-d",
+      "TECHNICAL": "tech-v4-wave-c",
+      "NEWS_SENTIMENT": "news-v4-wave-c",
+      "RISK": "risk-v5-wave-d"
+    }
+  },
+  "category_a_manifest": {
+    "description": "Strictly frozen backend source, migrations, tests, and dependency manifests",
+    "file_count": 119,
+    "files": [
+      {
+        "path": "backend/.env.example",
+        "sha256": "3c6da469c026553b90ce719a0591fe182b2fe0e6e3fd22ea60f759b734e64627",
+        "size_bytes": 1749,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/alembic.ini",
+        "sha256": "bcc76769f7461180ac825dba632250efb0c6513228b90b967a47e836682eba87",
+        "size_bytes": 599,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/alembic/env.py",
+        "sha256": "3c19468e84b5c6b2fe4b820692cc999461f86e74fd8830cb73ab1530c632fe98",
+        "size_bytes": 1393,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/alembic/script.py.mako",
+        "sha256": "6b662eb6505713e48359b1836e9eb1cdeb2cbb390599de5aa5d9b862f1ac6e2c",
+        "size_bytes": 607,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/alembic/versions/0001_baseline_existing_schema.py",
+        "sha256": "5e88557b472f8cc9bf3e89e467076999ed00a664a9b03c2b645cd8d43a9b45a0",
+        "size_bytes": 10683,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/alembic/versions/0002_phase0_auth_demo_and_ownership.py",
+        "sha256": "0e9e00807924be9af95fda56d2f147d4a6cc78b9bfc5453ef9e1989b73467755",
+        "size_bytes": 4968,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/alembic/versions/0003_search_action_idempotency.py",
+        "sha256": "ce49b2399800264aca96729ef7d5e5d99ce763b9ac116ea44c7b34ea0ef5971b",
+        "size_bytes": 1138,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/alembic/versions/0004_wave_a_freshness_and_news_dedup.py",
+        "sha256": "a5ed5e96629c86c0beac3f3b2678ab5c61ff6ce700fafff849e7b43becb28ae2",
+        "size_bytes": 2286,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/alembic/versions/0005_wave_c_reliability.py",
+        "sha256": "79e701b537aaf4661e2e628243e8641c945d20dc4046f72f1c9b7564338289f9",
+        "size_bytes": 3331,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/alembic/versions/0006_milestone3_langgraph_workflows.py",
+        "sha256": "ed02247bc72527ed911448094c0c1162f1e1dd3345cf5ea15c34c09937d6cf94",
+        "size_bytes": 5564,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/alembic/versions/0007_m3_report_grounding.py",
+        "sha256": "206b854d4a488bb9131887ff743d84f8f45d4db78c6c7a4c705dc711e6c44b82",
+        "size_bytes": 3908,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/alembic/versions/0008_user_watchlist.py",
+        "sha256": "eb5a1ca95858caa78c332f2e7743fbf5be578ab9c3220749cf0b8b3f044fa0eb",
+        "size_bytes": 1858,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/alembic/versions/0009_assistant_copilot.py",
+        "sha256": "183b4df5caa66c5c0d7db11fe139082a2c9525f2adbe6baa731b4c8aab5068e8",
+        "size_bytes": 5441,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/alembic/versions/0010_market_instrument_types.py",
+        "sha256": "11f4a0801c063470954fdc84492c48cf2ed79fc15ce2d3b72871690f36a7cc03",
+        "size_bytes": 979,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/alembic/versions/0011_phase4_governance_and_indexes.py",
+        "sha256": "7a29543542fa81143263aae495148f9b86bd641ca2e2775f711c9d7cc27f9580",
+        "size_bytes": 3995,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/api/deps.py",
+        "sha256": "b54bc3e18229a1476907db39faebde372a509bf6cda2ce714d5009ebbf939dc6",
+        "size_bytes": 3352,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/api/router.py",
+        "sha256": "369e5fe8b4c14bb6654aba40d5cc48b32053b9418469ad9a060ecf787f0bbb8b",
+        "size_bytes": 1566,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/api/routes/admin.py",
+        "sha256": "2ebb60eaef2aceed66609785f48fb2952d9af3042c47a4e3a53818bbd1e8e7b5",
+        "size_bytes": 18462,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/api/routes/agents.py",
+        "sha256": "c9a2c1b43824efb5ec28df45d95a8f926a853806a72354746e11361d97e873f0",
+        "size_bytes": 7965,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/api/routes/assistant.py",
+        "sha256": "7ce49c61599612fe0a771a2342b7888966788109fab6cfa780c97b38b5c9cef9",
+        "size_bytes": 3842,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/api/routes/auth.py",
+        "sha256": "5e8ee893c83b0513137f115f221630db99177eac71ea8be9f8aa72f599b784ee",
+        "size_bytes": 7433,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/api/routes/demo.py",
+        "sha256": "41249c247529e01b01851e888091fab7497b85f27bc75158b6d82aba8d261f4b",
+        "size_bytes": 3231,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/api/routes/documents.py",
+        "sha256": "05d160ef5f686f86671553108a72ab80346d16111f1533b3d24a6ed648d7bc1e",
+        "size_bytes": 3542,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/api/routes/health.py",
+        "sha256": "5d5e1937854c217d4fcb98a9189ce423eb3c4f635b7d5b3757df789c9cf984a0",
+        "size_bytes": 1018,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/api/routes/market_data.py",
+        "sha256": "b54ed9f4cdf7ae8c8dc8dfc170601d740ab34d16f2256cfdc343450f1f9a0cb5",
+        "size_bytes": 10902,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/api/routes/market_intelligence.py",
+        "sha256": "cae5392b10001aa193fdb31d87817d89b1cc46c34a3c61931a569b9e4fc8d5fc",
+        "size_bytes": 4391,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/api/routes/news.py",
+        "sha256": "3bda777bd2a3e12d83de5224286f620c135fa68bffc70c0313c87025bd1054b3",
+        "size_bytes": 3481,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/api/routes/refresh.py",
+        "sha256": "e8a7c101688f3a1c4edc06701b2636ca5b023d2897d11e42ddc29e1bf57c7775",
+        "size_bytes": 2061,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/api/routes/search_history.py",
+        "sha256": "418c70e137b151c5e59eb36059b3d76d9bf3bd8a8b9b4262639a7844d4ae6409",
+        "size_bytes": 5872,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/api/routes/sources.py",
+        "sha256": "f98dd2786476a5030f2991d772ab402fd9e219c203215be8507e0ac587dc6c4f",
+        "size_bytes": 3176,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/api/routes/stocks.py",
+        "sha256": "eec2f40345db3e1b10bcc1e3f67f1d9567ecd19852ca976e36e9f25c4bf522fe",
+        "size_bytes": 5568,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/api/routes/watchlist.py",
+        "sha256": "97c0c4024e5706a52899c6eb010f1593f3c94f1d74e81d558c991607eecea55c",
+        "size_bytes": 1914,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/api/routes/workflows.py",
+        "sha256": "9d6c28015f153e9409379e8e3dec95e6c6f74288cffbce99d49856415a3bb799",
+        "size_bytes": 10320,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/core/config.py",
+        "sha256": "c38bda7695944694501872527f732d7161c65c7207b6c683336e56ae2e311a45",
+        "size_bytes": 5290,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/core/logging.py",
+        "sha256": "dacca02ca14998910043782e64b3e029aecb7dc933676e14ee3c2efbfe45cbf1",
+        "size_bytes": 614,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/data/evaluation_baseline.json",
+        "sha256": "e0bf537d8f3eae8e8b8726e1b2b52942a5980f873c1db628813e74b713bce079",
+        "size_bytes": 8914,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/data/nse_bse_symbols.json",
+        "sha256": "1e7849adc13473ccff7c2e73416b121718f2bf1e77c41cded03d80c03e19fa8e",
+        "size_bytes": 16882,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/db/models.py",
+        "sha256": "0ad4a0f549b8bf2d40af4f669b0ff690cc13318d3075f52cdc228192e4f935b8",
+        "size_bytes": 25241,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/db/session.py",
+        "sha256": "4668d3e16a5cbf7484869448b0f69b131c6a0c1f2aee2c482adaaf3974f104e4",
+        "size_bytes": 2940,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/main.py",
+        "sha256": "a95a98598c42a8374baac231892ebdf8bcee176134bc3f9aca467557ffa52285",
+        "size_bytes": 2277,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/schemas/agents.py",
+        "sha256": "6f605119141f0fa1333055a0785882c910fac894a1e1526eef5b8a2a2505a54d",
+        "size_bytes": 12782,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/schemas/assistant.py",
+        "sha256": "e915e410877fdebd27cb580b8b0ee492911d70f4895f0f7be977a05526d569c1",
+        "size_bytes": 4680,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/schemas/auth.py",
+        "sha256": "9c3c9aec31af1e25fcf26013e33d57b32c8ee50b4b8d6b3b89a81ba922424b48",
+        "size_bytes": 2835,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/schemas/demo.py",
+        "sha256": "b85d84c84dff2bc792127b10799d8f44e5117540392057067ac0b2fe70fa81ff",
+        "size_bytes": 1850,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/schemas/documents.py",
+        "sha256": "29737575427b3b372d36882419577d82345aa8b6d97fcf9e6df4480f751ea458",
+        "size_bytes": 1327,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/schemas/market_data.py",
+        "sha256": "fce906a3df810e9fb373035c2e160a39dd239e96e843b3b2655d471121397886",
+        "size_bytes": 2384,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/schemas/news.py",
+        "sha256": "5ce7e962ee561a7b045c70b032df3a27fb9bbbf6527f2f5d686b3f3fb15d035b",
+        "size_bytes": 1014,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/schemas/refresh.py",
+        "sha256": "ece705f1294084398542e5736f1e3a4e4a9f70099b4a9470b6988ee3b8a74df0",
+        "size_bytes": 924,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/schemas/search_history.py",
+        "sha256": "103acfbbea97a05c825001b36abd503a56d2e6bd149e5b8677a3960a5340995f",
+        "size_bytes": 1570,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/schemas/sources.py",
+        "sha256": "45bc3984db579939ed46f4480a715d9154ae221e7571c25272b8a4e062143611",
+        "size_bytes": 1042,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/schemas/stock.py",
+        "sha256": "f45d566740ec778faf16623e9e35c2482917c27148856d32b6a29067ac74e988",
+        "size_bytes": 1572,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/schemas/watchlist.py",
+        "sha256": "7ff76fbceef1914efafdf9c704cfcf98a847d285f9ef52aa3cf15095bba6bb66",
+        "size_bytes": 1478,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/services/admin_analytics_service.py",
+        "sha256": "19c3c92e8ce532ac2e0f3da6c9a851c8f346bcb60d9255a5f2fe840365982ad9",
+        "size_bytes": 34961,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/services/agents/fundamental_agent.py",
+        "sha256": "4343f29f7b21709d4a4dd070a5c547c71b39e8ff528fa39709e8f99ec170d05f",
+        "size_bytes": 63383,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/services/agents/news_agent.py",
+        "sha256": "64da69a1b026c61fd8121cb2eda90af9777c9c768de856383522dda3cf62f503",
+        "size_bytes": 25950,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/services/agents/risk_agent.py",
+        "sha256": "f94f84bfcce2320fd928d348534a49a7f0551c198cc8f79e623c019e3bb67433",
+        "size_bytes": 42506,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/services/agents/technical_agent.py",
+        "sha256": "e6a12de1982a7c2ac491ffa45deab16a1d20a3bb15d4c8d3523fc6bc4c6cd59e",
+        "size_bytes": 34684,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/services/assistant/__init__.py",
+        "sha256": "648ea695b1a443519f538adcef065e8ff6b30318eda6dda17ea2c4d7e42aea52",
+        "size_bytes": 58,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/services/assistant/intent_router.py",
+        "sha256": "3fb5bb3b9b2c6863b5d99305a97ba7cf7a80a8d86775a0be6a91c2cf1a711f4b",
+        "size_bytes": 16688,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/services/assistant/service.py",
+        "sha256": "1f82f104bc502b0ff197addce33b9451d038ca63ba9b2735b9aa2509ad3144b4",
+        "size_bytes": 68397,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/services/assistant/tools.py",
+        "sha256": "b2082c8b21315267fa912957010b615e3e6d90de953b7fa40f3182c4fe42f8ea",
+        "size_bytes": 51271,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/services/auth_service.py",
+        "sha256": "0a4f3a0bea574c5978a3aa9023eae5b0a83c80e0e8ffd7575c00c595171ceb37",
+        "size_bytes": 10721,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/services/data_service.py",
+        "sha256": "c9230be8ba42383b2bf3187d5e5dd4580d238129fc497debc726c3aa64477000",
+        "size_bytes": 23281,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/services/db_health_service.py",
+        "sha256": "3e05bfffb0af65f844ad96efdcf7d90dec9f0ac33b8f7d83660ad6cb110c19a1",
+        "size_bytes": 18979,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/services/document_collector.py",
+        "sha256": "fb5bd046a943fd8d84ddbabeda75e2deb52bedb5cb4f4c2923779b3aef609326",
+        "size_bytes": 41166,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/services/financial_statement_collector.py",
+        "sha256": "e3113919256579d45bd63ac2c3e645cd6e6a3b9b0fab845bce947993790bb7d6",
+        "size_bytes": 17973,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/services/gemini_service.py",
+        "sha256": "4831bff2a19e1104d016b280a5048cbbbe1855a71ce156c7ed23ba1895dd5189",
+        "size_bytes": 23439,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/services/market_data_collector.py",
+        "sha256": "0f4bdaf40d5c3aec376bb4cdfb51fe80d5a33e5115f1cbcf920545374f1e29cd",
+        "size_bytes": 12983,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/services/market_intelligence.py",
+        "sha256": "d19088285f9fec97912e54220d2c2a6a5215c8dba7576f422e7044daf394b765",
+        "size_bytes": 32612,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/services/news_collector.py",
+        "sha256": "6538b022a6cc21fca6bebfb9465d51e709cc7570b6171f0396fba2f4c9487953",
+        "size_bytes": 25948,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/services/orchestration/__init__.py",
+        "sha256": "1d2168b550001274ea79df97219aeb2a9359bd95dd4b7c66a85f6c71fd978d34",
+        "size_bytes": 95,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/services/orchestration/graph.py",
+        "sha256": "673813c945e7c8a2858d7b34447aada1cac82b2c386f7f3c04d3fcca3cfe7fdf",
+        "size_bytes": 4289,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/services/orchestration/nodes.py",
+        "sha256": "bd307e8d50ce8c58c0d0b81816b3d45855bbfdfc01b4cc81785c114f53eeb7b4",
+        "size_bytes": 29830,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/services/orchestration/pdf_export.py",
+        "sha256": "9a55d5a6a51e5f0c103186a23ba56d8f30204071fc717c503da75297d52d2123",
+        "size_bytes": 35931,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/services/orchestration/report_comparison.py",
+        "sha256": "a248725ea87abfb5eb8ebc36b945f7868a4c61b8c89d59cdb89ef034e230cf59",
+        "size_bytes": 24672,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/services/orchestration/report_synthesis.py",
+        "sha256": "9777e369cddf21dac392fb68c189e251a96de9a7b257212d71643e5f439f72a2",
+        "size_bytes": 61843,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/services/orchestration/state.py",
+        "sha256": "0b30ada91635a78f6599e0c7bbf7d87136db8761b444316cf4635d793c6d3249",
+        "size_bytes": 3255,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/services/orchestration/supervisor.py",
+        "sha256": "e6949f3367d48b56fe282d7653a48902e07677bbc8200d4821124c72db4d5c19",
+        "size_bytes": 4437,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/services/orchestration/workflow_persistence.py",
+        "sha256": "b69a89d1f53c692d890333bff59273d9da77192748f07e4ff945d677f8c624e7",
+        "size_bytes": 39615,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/services/provider_governance.py",
+        "sha256": "96b8cef86b70e1b447184e6b71e4b77e3b73c4bc5d95d32ca76fe5c3cd5b2c9c",
+        "size_bytes": 14877,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/services/research_persistence_service.py",
+        "sha256": "5c56746b88283d16874ce540c95dae73b5d26c46a79a48f9990b309da46088ac",
+        "size_bytes": 51882,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/services/scheduler.py",
+        "sha256": "dbb2468df13e77ad431e7258c045f8437783397df5372425e1b03716c73fe3e8",
+        "size_bytes": 12371,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/services/search_history_service.py",
+        "sha256": "b3e44746ea88e1c6af471ffcfe969b5a704d8cbd25a2bf00174fa5a71b60883c",
+        "size_bytes": 13020,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/services/stock_comparison.py",
+        "sha256": "c4dd557f03c399a7945ff2a2ae6e82cd8d8fafe8a27640085cf0233a5792f390",
+        "size_bytes": 29747,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/services/stock_search.py",
+        "sha256": "e3af7103b48fcf677fbf5a1d4f8c1882d730c5733f4fa957168889c521571120",
+        "size_bytes": 9374,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/app/services/watchlist_service.py",
+        "sha256": "fb185bb5e5503e1a6f42b672f0a88e31294b1f4150b75b38e09b37c18aec19b5",
+        "size_bytes": 7228,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/requirements.txt",
+        "sha256": "02b1342ca9404232cce366e98b74c8439c8cf49c5a5dd6178ecd5d03793c1ca0",
+        "size_bytes": 396,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/scripts/create_admin.py",
+        "sha256": "8283a190a41b106f3bf8b53c42281d51a7843015546c0b358456ee62262b6f69",
+        "size_bytes": 2791,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/tests/conftest.py",
+        "sha256": "a9abe52dc38f64eb25e0b801026207f6037270fb8e98a2cfdad58c11bccb794b",
+        "size_bytes": 8468,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/tests/evaluation_runner.py",
+        "sha256": "19cd0be65155a6f5d126ad51e2fec121704b6cee7e3abc2d33f971757441fad8",
+        "size_bytes": 24663,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/tests/test_agents.py",
+        "sha256": "49052da19b5cda5b0140f074964ed2d261c51e63841a7cbe742d4ac65638984f",
+        "size_bytes": 8304,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/tests/test_api.py",
+        "sha256": "dea5116e7e045c9ac6cc7111889f7ed5980d32aaa9c597eac1ceb1a07261ed9a",
+        "size_bytes": 1368,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/tests/test_deduplication.py",
+        "sha256": "bc43d78eabfe97948be4277a2903cf95c57b1ca298b4a7482f2037d8b0b6e03f",
+        "size_bytes": 2863,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/tests/test_final_sprint_phase2_watchlist.py",
+        "sha256": "4d40d45662114ac841f4794e60e5032d5b4db7a49933c79720718d80d6d59e59",
+        "size_bytes": 9138,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/tests/test_final_sprint_phase3_copilot.py",
+        "sha256": "befc2d24e6362dbc150a7ca0c0ee82ff58870adc6123902c5fbdc08f4bdb76b7",
+        "size_bytes": 24700,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/tests/test_final_sprint_phase3b_experience.py",
+        "sha256": "1383d8e8236d0469391aa0160139656419972236c76de54fcd2c45546245d296",
+        "size_bytes": 27383,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/tests/test_final_sprint_phase3c_market.py",
+        "sha256": "331e76fe1fcf56594c88cf32a5fbd08188017fbcb5ecdd9433de506b9bf26448",
+        "size_bytes": 24306,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/tests/test_final_sprint_phase4_closure_concurrency.py",
+        "sha256": "76bc4608ce8ff025d24c13b85844d909699146cc168cd342483eec926757cf33",
+        "size_bytes": 10359,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/tests/test_final_sprint_phase4_governance.py",
+        "sha256": "c59c5f536e9b5f7529a037c4ed73ad217e8e40042ffec2df13fda87e99adb12f",
+        "size_bytes": 10596,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/tests/test_final_sprint_phase5a1_1_stabilization.py",
+        "sha256": "629cbbd4f751715dc3d21d12cdc88b011cd9941eef6bd56bb72ef8186bfb7fe7",
+        "size_bytes": 16322,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/tests/test_final_sprint_phase5a1_ux_and_perf.py",
+        "sha256": "e8f23d00c17c839adabed903d2ee82825731eec329772b5e1a8eb7293b812c17",
+        "size_bytes": 14144,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/tests/test_final_sprint_phase5a_release_gate.py",
+        "sha256": "8074bed614e4fdb5fc63e9885e11a2bf7259d647e2c648c684d842e6eddbf571",
+        "size_bytes": 13737,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/tests/test_milestone3_grounding_and_persistence.py",
+        "sha256": "b455e1fb68b339f8ef561f5d8a54591f1ae01fa09f748ca558837022120fd1d4",
+        "size_bytes": 19158,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/tests/test_milestone3_langgraph_workflows.py",
+        "sha256": "357ebdadc41ef008597b6324131afbcb42b05b2330797b3fc22da73668c164b8",
+        "size_bytes": 23978,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/tests/test_milestone3_pdf_export_and_registry.py",
+        "sha256": "61add422a7376fa494880362e256ee8e4608eeef7624656924686faef6a6fe12",
+        "size_bytes": 18076,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/tests/test_phase0_auth_and_isolation.py",
+        "sha256": "8d968f880e5011f1c7f8eed7a68298bbf90000c3a80dda76aa5c809988589b72",
+        "size_bytes": 10175,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/tests/test_search_dedup_and_lifecycle.py",
+        "sha256": "4b008b4d672e3263cfefadcb12877d3176fc2e40b2220e3aceda1b61de857426",
+        "size_bytes": 6344,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/tests/test_search_history.py",
+        "sha256": "dbff86a96c5ee3239d39c5739a10312d4c33afde6624a08d19b51d767d4c87f4",
+        "size_bytes": 1911,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/tests/test_ticker_handling.py",
+        "sha256": "749111fab2d7cc5fb8c686114760f2b3e276fd78c0b2162ab1a0489d410e6521",
+        "size_bytes": 1466,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/tests/test_validation.py",
+        "sha256": "82863c09bcf25efdc459b152b00b514a8a1f2af52af83686079c3586d17cba46",
+        "size_bytes": 2866,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/tests/test_wave_a_trust_and_consistency.py",
+        "sha256": "d63f138efa6cf8ecdd62120a1adc52ed950a58dd91eca49da7bc2aab3bf95046",
+        "size_bytes": 56688,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/tests/test_wave_b_math_and_methodology.py",
+        "sha256": "1caf209da361a302f43167bee7e426ec9910dacfad7b2f56f2b9a3a15410a401",
+        "size_bytes": 38815,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/tests/test_wave_c_reliability_and_ai_contracts.py",
+        "sha256": "b4829010440e3aef23bf30dbd383d410917194176c9fff1422190ea65d4aa324",
+        "size_bytes": 33869,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "backend/tests/test_wave_d_ui_consistency_and_safeguards.py",
+        "sha256": "56e56976367583c588e61024bbbf451b3dae3f5f8d76e55fa0c7c11122b79276",
+        "size_bytes": 32871,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "frontend/.oxlintrc.json",
+        "sha256": "1be899e45c49b2a2edc715bc3bfb31d8ed8e866ed7ebab2065ff6e55e88c2396",
+        "size_bytes": 231,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "frontend/package-lock.json",
+        "sha256": "0ceeb4ee675756d507a6e2605d27bb5b9d5064751ab2fd931464480547b9186e",
+        "size_bytes": 46990,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "frontend/package.json",
+        "sha256": "8dc7d0581918418dabee23f8e5e7ad6c0110383c1a092b733d881c14c353d31b",
+        "size_bytes": 560,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "frontend/vite.config.js",
+        "sha256": "8a594cab792cd27d04ccd6436d811dc5d1ea0fb1b13265d651724b8c47230b3e",
+        "size_bytes": 497,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "scripts/verify_architecture_freeze.py",
+        "sha256": "d6a7e84ec72083a8fe2cd02e626a9e9379c34c72c9e438f1e346dcbd56ffdc81",
+        "size_bytes": 7327,
+        "category": "A_STRICTLY_FROZEN",
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      }
+    ]
+  },
+  "category_b_manifest": {
+    "description": "Logic-protected frontend components allowing approved presentation edits with mandatory semantic review",
+    "file_count": 61,
+    "files": [
+      {
+        "path": "frontend/index.html",
+        "sha256": "491549e9863c57fa4dc50d0e3dfbee8a050316968d93ff6039c9ea2311fae2e6",
+        "size_bytes": 387,
+        "category": "B_LOGIC_PROTECTED_UI_EDITABLE",
+        "protected_symbols": [],
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "frontend/src/App.css",
+        "sha256": "6e25a776d3e8102da5bacb3cb99f4a5fc662a2e01e6143140671a556d28c3d5c",
+        "size_bytes": 2891,
+        "category": "B_LOGIC_PROTECTED_UI_EDITABLE",
+        "protected_symbols": [],
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "frontend/src/App.jsx",
+        "sha256": "69b2974d8d68765715c8c9e2afb660d763280d7a0db88151e4259b4adad7bdf9",
+        "size_bytes": 6864,
+        "category": "B_LOGIC_PROTECTED_UI_EDITABLE",
+        "protected_symbols": [
+          "ProtectedWorkspace",
+          "AdminRoute",
+          "ProtectedRoute",
+          "QueryPreservingRedirect",
+          "App"
+        ],
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "frontend/src/assets/hero.png",
+        "sha256": "881ffbcaafc212e49addad08846a5b82761355fa20624253af3477ba33262c5c",
+        "size_bytes": 13057,
+        "category": "B_LOGIC_PROTECTED_UI_EDITABLE",
+        "protected_symbols": [],
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "frontend/src/assets/react.svg",
+        "sha256": "35ef61ed53b323ae94a16a8ec659b3d0af3880698791133f23b084085ab1c2e5",
+        "size_bytes": 4126,
+        "category": "B_LOGIC_PROTECTED_UI_EDITABLE",
+        "protected_symbols": [],
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "frontend/src/assets/vite.svg",
+        "sha256": "5be21acd42eb7b896e517f4e0f0f11eb5c5d9e54fbbcebe9453f033008fcca6f",
+        "size_bytes": 8709,
+        "category": "B_LOGIC_PROTECTED_UI_EDITABLE",
+        "protected_symbols": [],
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "frontend/src/components/admin/AdminAnalyticsPanels.jsx",
+        "sha256": "e3c8c10a1015ebbc044188a220a54f4109a78bfc52d5a1d0f3954486538829be",
+        "size_bytes": 41035,
+        "category": "B_LOGIC_PROTECTED_UI_EDITABLE",
+        "protected_symbols": [],
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "frontend/src/components/assistant/CopilotWidget.jsx",
+        "sha256": "776ff797c2c013c12b2ab18426436f1ffbba3b85c4f13c07dc11cac6434378c5",
+        "size_bytes": 36322,
+        "category": "B_LOGIC_PROTECTED_UI_EDITABLE",
+        "protected_symbols": [
+          "CopilotWidget",
+          "sendQuery",
+          "sendEpochRef",
+          "buildPayloadContext",
+          "handleDeleteConversation"
+        ],
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "frontend/src/components/auth/RouteGuards.jsx",
+        "sha256": "b15c22b0a33b1e01d4756df2999ac7b8e753b3e8aca2d543c2b1936b6c3283f2",
+        "size_bytes": 1257,
+        "category": "B_LOGIC_PROTECTED_UI_EDITABLE",
+        "protected_symbols": [
+          "ProtectedRoute",
+          "AdminRoute"
+        ],
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "frontend/src/components/common/AgentSummaryCard.jsx",
+        "sha256": "eeec4e4468dc145a2a80e13548ee06d12c1442768b83479bc482759aef102e71",
+        "size_bytes": 11000,
+        "category": "B_LOGIC_PROTECTED_UI_EDITABLE",
+        "protected_symbols": [],
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "frontend/src/components/common/AskCopilotButton.jsx",
+        "sha256": "74211db0d1402e21fa6ec72eb89efc0b05c0afd426f864dbc808b3b6089c5fb0",
+        "size_bytes": 2096,
+        "category": "B_LOGIC_PROTECTED_UI_EDITABLE",
+        "protected_symbols": [
+          "AskCopilotButton"
+        ],
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "frontend/src/components/common/Badge.jsx",
+        "sha256": "fd14e50e51b94c755478e3d5a557fd3163b094df9e14a62737d1fe095951ebaa",
+        "size_bytes": 300,
+        "category": "B_LOGIC_PROTECTED_UI_EDITABLE",
+        "protected_symbols": [],
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "frontend/src/components/common/ChartContainer.jsx",
+        "sha256": "2188e25cd2e5ca48a66832f66b3d07b32ae170f7b29adf8773edf485f7e0cc5c",
+        "size_bytes": 20544,
+        "category": "B_LOGIC_PROTECTED_UI_EDITABLE",
+        "protected_symbols": [
+          "ChartContainer"
+        ],
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "frontend/src/components/common/ComparisonLineChart.jsx",
+        "sha256": "92de4e69cda082e094106b33450f74eee9262b53dffbbc23e84e60265ae7dc11",
+        "size_bytes": 7468,
+        "category": "B_LOGIC_PROTECTED_UI_EDITABLE",
+        "protected_symbols": [
+          "ComparisonLineChart"
+        ],
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "frontend/src/components/common/EmptyState.jsx",
+        "sha256": "3f9fbe3b75da0d712a898319bf4b4bfeae5f88b0db94ab3a506a9b2c2b02a20c",
+        "size_bytes": 982,
+        "category": "B_LOGIC_PROTECTED_UI_EDITABLE",
+        "protected_symbols": [],
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "frontend/src/components/common/ErrorBoundary.jsx",
+        "sha256": "7fc121a475a064e1dcf0b22fd7ef658e414b2c817696a3171a4f0c3831c1c573",
+        "size_bytes": 3442,
+        "category": "B_LOGIC_PROTECTED_UI_EDITABLE",
+        "protected_symbols": [],
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "frontend/src/components/common/HistoricalSnapshotBanner.jsx",
+        "sha256": "478eef37117d5c391be57178ac4794c5209a4bbc7bca8402a2f2efa914d377e7",
+        "size_bytes": 5150,
+        "category": "B_LOGIC_PROTECTED_UI_EDITABLE",
+        "protected_symbols": [],
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "frontend/src/components/common/IndexTrendChart.jsx",
+        "sha256": "9451200a3b89d35bd53ced386932b54f028ea969b35c82558417b6dc063eaceb",
+        "size_bytes": 6064,
+        "category": "B_LOGIC_PROTECTED_UI_EDITABLE",
+        "protected_symbols": [
+          "IndexTrendChart"
+        ],
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "frontend/src/components/common/MetricCard.jsx",
+        "sha256": "88b7fa0ea677ba420b2d2b0a266d72e52e32f2fa270d1f6c9892e5d32171b765",
+        "size_bytes": 5232,
+        "category": "B_LOGIC_PROTECTED_UI_EDITABLE",
+        "protected_symbols": [],
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "frontend/src/components/common/Skeleton.jsx",
+        "sha256": "24acd26a53fb5fca1eca5e67a8622999f52fdaf62935fda81ef73f74820c6890",
+        "size_bytes": 392,
+        "category": "B_LOGIC_PROTECTED_UI_EDITABLE",
+        "protected_symbols": [],
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "frontend/src/components/common/StatusIndicator.jsx",
+        "sha256": "430af72ecca64ce17cbe9b253d13fe7275b967f34c9e9469e35947a8bfc2cb5c",
+        "size_bytes": 1084,
+        "category": "B_LOGIC_PROTECTED_UI_EDITABLE",
+        "protected_symbols": [],
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "frontend/src/components/common/WatchlistButton.jsx",
+        "sha256": "3336c6022bda863f18097309aa418a6bd909dc8cfd1bc85b38d481b08677f669",
+        "size_bytes": 1080,
+        "category": "B_LOGIC_PROTECTED_UI_EDITABLE",
+        "protected_symbols": [],
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "frontend/src/components/layout/PublicLayout.jsx",
+        "sha256": "d0b891ad4c6dc080adde86339e6e0208019eaae3f9c029ee3a13e1f81fdc9dd3",
+        "size_bytes": 6843,
+        "category": "B_LOGIC_PROTECTED_UI_EDITABLE",
+        "protected_symbols": [],
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "frontend/src/components/layout/Shell.jsx",
+        "sha256": "4db6923d32b693a0b9733423cc438d4289312f2b48d7c7ab0a3e183673a9257d",
+        "size_bytes": 19036,
+        "category": "B_LOGIC_PROTECTED_UI_EDITABLE",
+        "protected_symbols": [
+          "Shell",
+          "loadQuickSelectCompanies",
+          "handleSelectPredefined",
+          "handleSignOut"
+        ],
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "frontend/src/components/research/EvidenceQualityCentre.jsx",
+        "sha256": "83461214e77fb78e0e6c26ad5e57d1588e82f5208e41130542b599c684152ab5",
+        "size_bytes": 19602,
+        "category": "B_LOGIC_PROTECTED_UI_EDITABLE",
+        "protected_symbols": [],
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "frontend/src/components/research/ExecutionObservatoryPanel.jsx",
+        "sha256": "3d93d976180bac9585fe27bb7e636b77fefd30eab92f212fef095e3fc62ef1dc",
+        "size_bytes": 20789,
+        "category": "B_LOGIC_PROTECTED_UI_EDITABLE",
+        "protected_symbols": [],
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "frontend/src/config/branding.js",
+        "sha256": "262f7fc5d063540444f71ca4b1e0fcf3a864783a647478f2fcb90b65d2d63ec8",
+        "size_bytes": 913,
+        "category": "B_LOGIC_PROTECTED_UI_EDITABLE",
+        "protected_symbols": [],
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "frontend/src/context/AuthContext.jsx",
+        "sha256": "4984feb5044de982ffe4fccc3890ef1660821b36bda3e79564148afe5a9d4819",
+        "size_bytes": 1994,
+        "category": "B_LOGIC_PROTECTED_UI_EDITABLE",
+        "protected_symbols": [
+          "AuthProvider",
+          "useAuth",
+          "login",
+          "logout",
+          "refreshUser"
+        ],
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "frontend/src/context/CopilotContext.jsx",
+        "sha256": "7278a62d7037259ab8c30222c903b3b0ee170daca0621c1d57d5d4ae915b80de",
+        "size_bytes": 7314,
+        "category": "B_LOGIC_PROTECTED_UI_EDITABLE",
+        "protected_symbols": [
+          "CopilotProvider",
+          "useCopilotContext",
+          "syncPageContext",
+          "openCopilotWithPrompt"
+        ],
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "frontend/src/context/StockContext.jsx",
+        "sha256": "5752dc7563fd4f85180308a427c1bb49a53c845d26f4e7e38aea8c05958924ea",
+        "size_bytes": 3753,
+        "category": "B_LOGIC_PROTECTED_UI_EDITABLE",
+        "protected_symbols": [
+          "StockProvider",
+          "useStock",
+          "handleSelectStock",
+          "handleRefreshData",
+          "selectSeqRef",
+          "isSelectingStock"
+        ],
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "frontend/src/hooks/useAgentSnapshotLoader.js",
+        "sha256": "50f9f5250e452a2ebc0cf7e1131cd48f502c9be01e8936e5952f65228e2d2d55",
+        "size_bytes": 4805,
+        "category": "B_LOGIC_PROTECTED_UI_EDITABLE",
+        "protected_symbols": [
+          "useAgentSnapshotLoader",
+          "loadLiveAnalysis",
+          "loadSnapshot",
+          "reqSeqRef",
+          "runFreshAnalysis"
+        ],
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "frontend/src/hooks/useWatchlistState.js",
+        "sha256": "382f5cba0ce9454f6ffbf99e229fbe745e9722050fa95fe3099c25fa78481a15",
+        "size_bytes": 2370,
+        "category": "B_LOGIC_PROTECTED_UI_EDITABLE",
+        "protected_symbols": [
+          "useWatchlistState",
+          "toggleWatchlist"
+        ],
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "frontend/src/index.css",
+        "sha256": "1ad4cc07cc983bf13ddaed858a00b56599a21eb52d60b4f75a0743bd65a5d89e",
+        "size_bytes": 5001,
+        "category": "B_LOGIC_PROTECTED_UI_EDITABLE",
+        "protected_symbols": [],
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "frontend/src/main.jsx",
+        "sha256": "4b4b864dbe45253425d0c925337180ec07e204295179f80f59551216f466f618",
+        "size_bytes": 229,
+        "category": "B_LOGIC_PROTECTED_UI_EDITABLE",
+        "protected_symbols": [],
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "frontend/src/pages/CompareReports.jsx",
+        "sha256": "ae2f365278b5eeab6d68503835a1d2180bc9949275d18df7f707cf1b4e08c00c",
+        "size_bytes": 31558,
+        "category": "B_LOGIC_PROTECTED_UI_EDITABLE",
+        "protected_symbols": [
+          "CompareReports",
+          "handleCompare"
+        ],
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "frontend/src/pages/CompareStocks.jsx",
+        "sha256": "793f0d41026d17b971f8fdbf4657b7b4ba9517fb167e086ab1a7faeeacfba42e",
+        "size_bytes": 42157,
+        "category": "B_LOGIC_PROTECTED_UI_EDITABLE",
+        "protected_symbols": [
+          "CompareStocks",
+          "loadComparison"
+        ],
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "frontend/src/pages/ComprehensiveResearch.jsx",
+        "sha256": "bfa6f253edde969839819efa794d0b30b7ebb752c5851593e1b8ed14ba9a5122",
+        "size_bytes": 62741,
+        "category": "B_LOGIC_PROTECTED_UI_EDITABLE",
+        "protected_symbols": [
+          "ComprehensiveResearch",
+          "fetchWorkflow",
+          "fetchSeqRef",
+          "resolveSeqRef",
+          "attemptedRefreshKeysRef",
+          "isMountedRef",
+          "runResolveFlow",
+          "handleStartWorkflow",
+          "handleDownloadPdf"
+        ],
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "frontend/src/pages/DataSources.jsx",
+        "sha256": "59a8714be7daf4f2dc299f67c4a50802f09ad66222f0d67d193cf6459f6f3839",
+        "size_bytes": 5737,
+        "category": "B_LOGIC_PROTECTED_UI_EDITABLE",
+        "protected_symbols": [],
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "frontend/src/pages/FinancialDocuments.jsx",
+        "sha256": "eb8824370afb8ba24bb9265b2d4cd8a4624b734f9af9f112b4366b5e59801c8d",
+        "size_bytes": 11544,
+        "category": "B_LOGIC_PROTECTED_UI_EDITABLE",
+        "protected_symbols": [],
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "frontend/src/pages/FundamentalAgent.jsx",
+        "sha256": "635e494d7921e8f10846881aec9792a62adc38b0ca28a64ec28180d1ba4cf086",
+        "size_bytes": 18407,
+        "category": "B_LOGIC_PROTECTED_UI_EDITABLE",
+        "protected_symbols": [],
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "frontend/src/pages/MarketData.jsx",
+        "sha256": "858d7dba8645f68d14f95ffa5e84b91c63d53449c77720c0dfc4e5dbcd35b4a2",
+        "size_bytes": 22561,
+        "category": "B_LOGIC_PROTECTED_UI_EDITABLE",
+        "protected_symbols": [
+          "MarketData",
+          "fetchHistoricalPrices",
+          "handleManualSync",
+          "reqSeqRef"
+        ],
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "frontend/src/pages/NewsDisclosures.jsx",
+        "sha256": "62de977323c0d52b8569fa90ede13be94befaae1f2287cc9dbd908593b554ad5",
+        "size_bytes": 11032,
+        "category": "B_LOGIC_PROTECTED_UI_EDITABLE",
+        "protected_symbols": [],
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "frontend/src/pages/Overview.jsx",
+        "sha256": "c5bcb42d74dc33730434feec8bec76385de6b4df221f4b3d56bfdf1d8dbf0864",
+        "size_bytes": 42907,
+        "category": "B_LOGIC_PROTECTED_UI_EDITABLE",
+        "protected_symbols": [
+          "Overview",
+          "loadMarketIntelligence",
+          "loadStockMarketSummary",
+          "handleSearchSubmit"
+        ],
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "frontend/src/pages/ProfilePage.jsx",
+        "sha256": "d97fc5f3c395f39b632a0e4cf24263415517d98d5df6c40f08e749db4e78f73e",
+        "size_bytes": 6195,
+        "category": "B_LOGIC_PROTECTED_UI_EDITABLE",
+        "protected_symbols": [],
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "frontend/src/pages/ResearchHistory.jsx",
+        "sha256": "a0dae44ad2b08012efc3080a9b4e7abd91aba32b74f5ecb666019f5cd326140d",
+        "size_bytes": 19251,
+        "category": "B_LOGIC_PROTECTED_UI_EDITABLE",
+        "protected_symbols": [
+          "ResearchHistory",
+          "loadHistory",
+          "handleDownloadPdf"
+        ],
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "frontend/src/pages/RiskAgent.jsx",
+        "sha256": "49173aa16b39b2360e8717b126282150264fa54f2e670763c939910b81eb90f8",
+        "size_bytes": 18065,
+        "category": "B_LOGIC_PROTECTED_UI_EDITABLE",
+        "protected_symbols": [],
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "frontend/src/pages/SearchHistory.jsx",
+        "sha256": "21d7fc411af98943c9e3e97aad67979c8cee35a30f54537d01a03121bf32fc11",
+        "size_bytes": 11785,
+        "category": "B_LOGIC_PROTECTED_UI_EDITABLE",
+        "protected_symbols": [],
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "frontend/src/pages/SentimentAgent.jsx",
+        "sha256": "a203a9106934e408f5f490117bce88665b1e9874abca1b11b0035bd60c3a6e39",
+        "size_bytes": 20372,
+        "category": "B_LOGIC_PROTECTED_UI_EDITABLE",
+        "protected_symbols": [],
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "frontend/src/pages/StockExplorer.jsx",
+        "sha256": "b6dfced253381a6be1d5950c9732275f2fad7ca02516d708f82abd86c6c900d5",
+        "size_bytes": 28599,
+        "category": "B_LOGIC_PROTECTED_UI_EDITABLE",
+        "protected_symbols": [
+          "StockExplorer",
+          "executeSearch",
+          "handleSelectCompany",
+          "selectionInFlightRef",
+          "lastActionIdRef"
+        ],
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "frontend/src/pages/TechnicalAgent.jsx",
+        "sha256": "f4c19c20ffa3fdb0683b7815b521ef3992086db5c50529806a8719f0a71a6042",
+        "size_bytes": 16742,
+        "category": "B_LOGIC_PROTECTED_UI_EDITABLE",
+        "protected_symbols": [],
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "frontend/src/pages/Watchlist.jsx",
+        "sha256": "0e68f4b2ee52ffe6e4d5eb29c49b833e80ce0626f1691e0c76fc37b272aad176",
+        "size_bytes": 19050,
+        "category": "B_LOGIC_PROTECTED_UI_EDITABLE",
+        "protected_symbols": [],
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "frontend/src/pages/admin/AdminDashboard.jsx",
+        "sha256": "06ccc28b8074ad2756ce6dccbdf391d679dcad44c582450cdae8a36072853374",
+        "size_bytes": 45432,
+        "category": "B_LOGIC_PROTECTED_UI_EDITABLE",
+        "protected_symbols": [],
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "frontend/src/pages/public/DemoPage.jsx",
+        "sha256": "2076426fdd6e8ecca785ddfc8ea63eaa3c042befb3c8496d42d67caaf06d68e2",
+        "size_bytes": 10962,
+        "category": "B_LOGIC_PROTECTED_UI_EDITABLE",
+        "protected_symbols": [],
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "frontend/src/pages/public/LandingPage.jsx",
+        "sha256": "69ad2a785b60b78e5fbf3ff896dd1bbe8e6c6e48ebadc9283076f16f84d498f6",
+        "size_bytes": 19752,
+        "category": "B_LOGIC_PROTECTED_UI_EDITABLE",
+        "protected_symbols": [],
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "frontend/src/pages/public/LoginPage.jsx",
+        "sha256": "89404b9aaed899472d773ce656f3584a162551ba2f74c5249eeccfde45799c8e",
+        "size_bytes": 7730,
+        "category": "B_LOGIC_PROTECTED_UI_EDITABLE",
+        "protected_symbols": [],
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "frontend/src/pages/public/PrivacyPage.jsx",
+        "sha256": "a165a993ff2a1c62823c4d7007220a391ba77013d85a7001d909c846d8d87fc4",
+        "size_bytes": 3253,
+        "category": "B_LOGIC_PROTECTED_UI_EDITABLE",
+        "protected_symbols": [],
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "frontend/src/pages/public/RegisterPage.jsx",
+        "sha256": "f7b7bdc99a14636c5cc9945e64c4916024414cfe429f572d5f10bee37f5acbb7",
+        "size_bytes": 12651,
+        "category": "B_LOGIC_PROTECTED_UI_EDITABLE",
+        "protected_symbols": [],
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "frontend/src/pages/public/TermsPage.jsx",
+        "sha256": "75ed73546caf1bb346f4e945df56a95c727fd68522a8f15848715228ccc3d283",
+        "size_bytes": 2282,
+        "category": "B_LOGIC_PROTECTED_UI_EDITABLE",
+        "protected_symbols": [],
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "frontend/src/services/api.js",
+        "sha256": "d467e7757dd95556913c7e13313f7256d507e6624a9e927cbd65c5476fa20d61",
+        "size_bytes": 14005,
+        "category": "B_LOGIC_PROTECTED_UI_EDITABLE",
+        "protected_symbols": [
+          "fetchJSON",
+          "api.searchStocks",
+          "api.selectStock",
+          "api.resolveResearchWorkflow",
+          "api.startResearchWorkflow",
+          "api.getResearchWorkflow",
+          "api.triggerRefresh",
+          "api.downloadResearchWorkflowPdf",
+          "api.sendAssistantMessage"
+        ],
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "frontend/src/services/session.js",
+        "sha256": "d91bf678da30ca8a36ae098b537ea73dc9356ec6ba7bfb8fbd28590fb804edd3",
+        "size_bytes": 872,
+        "category": "B_LOGIC_PROTECTED_UI_EDITABLE",
+        "protected_symbols": [
+          "getCookie",
+          "getCsrfToken"
+        ],
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      },
+      {
+        "path": "frontend/src/styles/tokens.css",
+        "sha256": "7a42a1b912440b49ccb55ed3bbcd2cea8e43f45df12735bfb35af2b542e793ff",
+        "size_bytes": 2299,
+        "category": "B_LOGIC_PROTECTED_UI_EDITABLE",
+        "protected_symbols": [],
+        "recorded_at": "2026-12-23T13:20:39.126431+00:00"
+      }
+    ]
+  }
+}

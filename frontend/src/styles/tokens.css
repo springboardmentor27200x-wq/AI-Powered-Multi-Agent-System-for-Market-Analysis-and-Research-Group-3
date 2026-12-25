@@ -1,0 +1,94 @@
+:root {
+  /* Enterprise Theme Tokens */
+  --color-nav-bg: #172B45;
+  --color-nav-hover: #1F385A;
+  --color-nav-active: #274771;
+  --color-nav-text: #E2E8F0;
+  --color-nav-muted: #8FA4BF;
+
+  --color-app-bg: #F5F7FA;
+  --color-surface: #FFFFFF;
+  --color-surface-subtle: #F8FAFC;
+  --color-surface-hover: #F1F5F9;
+
+  --color-primary: #285B9E;
+  --color-primary-hover: #1E467B;
+  --color-primary-subtle: #EBF2FA;
+  
+  --color-text-primary: #182B42;
+  --color-text-secondary: #64748B;
+  --color-text-muted: #94A3B8;
+
+  --color-border: #DCE2E9;
+  --color-border-subtle: #E2E8F0;
+
+  --color-positive: #21865B;
+  --color-positive-bg: #E8F5EE;
+  --color-positive-subtle: #D1EBE0;
+
+  --color-negative: #C43D3D;
+  --color-negative-bg: #FDF1F1;
+  --color-negative-subtle: #F9D5D5;
+
+  --color-warning: #D97706;
+  --color-warning-bg: #FEF3C7;
+
+  --color-neutral-badge-bg: #F1F5F9;
+  --color-neutral-badge-text: #475569;
+
+  --font-family-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-family-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+
+  --shadow-subtle: 0 1px 3px 0 rgba(16, 24, 40, 0.06), 0 1px 2px 0 rgba(16, 24, 40, 0.04);
+  --shadow-card: 0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px -1px rgba(0, 0, 0, 0.05);
+
+  --header-height: 52px;
+  --sidebar-width: 240px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-family-sans);
+  background-color: var(--color-app-bg);
+  color: var(--color-text-primary);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Tabular numbers for financial metrics */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* Professional outline focus */
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #F1F5F9;
+}
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+}

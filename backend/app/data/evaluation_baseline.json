@@ -1,0 +1,341 @@
+{
+  "generated_at": "2026-12-23T12:48:36.942774+00:00",
+  "environment_scope": "stock_analyst_test",
+  "financial_evaluation": {
+    "total_checks": 14,
+    "passed_checks": 14,
+    "max_abs_diff": 0.0,
+    "cases": [
+      {
+        "domain": "FUNDAMENTAL",
+        "metric": "gross_margin",
+        "expected": 60.0,
+        "actual": 60.0,
+        "abs_diff": 0.0,
+        "passed": true
+      },
+      {
+        "domain": "FUNDAMENTAL",
+        "metric": "operating_margin",
+        "expected": 25.0,
+        "actual": 25.0,
+        "abs_diff": 0.0,
+        "passed": true
+      },
+      {
+        "domain": "FUNDAMENTAL",
+        "metric": "net_margin",
+        "expected": 15.0,
+        "actual": 15.0,
+        "abs_diff": 0.0,
+        "passed": true
+      },
+      {
+        "domain": "FUNDAMENTAL",
+        "metric": "roe",
+        "expected": 20.0,
+        "actual": 20.0,
+        "abs_diff": 0.0,
+        "passed": true
+      },
+      {
+        "domain": "FUNDAMENTAL",
+        "metric": "roa",
+        "expected": 13.04,
+        "actual": 13.04,
+        "abs_diff": 0.0,
+        "passed": true
+      },
+      {
+        "domain": "FUNDAMENTAL",
+        "metric": "debt_to_equity",
+        "expected": 0.25,
+        "actual": 0.25,
+        "abs_diff": 0.0,
+        "passed": true
+      },
+      {
+        "domain": "FUNDAMENTAL",
+        "metric": "current_ratio",
+        "expected": 3.0,
+        "actual": 3.0,
+        "abs_diff": 0.0,
+        "passed": true
+      },
+      {
+        "domain": "FUNDAMENTAL",
+        "metric": "revenue_growth_yoy",
+        "expected": 25.0,
+        "actual": 25.0,
+        "abs_diff": 0.0,
+        "passed": true
+      },
+      {
+        "domain": "FUNDAMENTAL",
+        "metric": "net_income_growth_yoy",
+        "expected": 25.0,
+        "actual": 25.0,
+        "abs_diff": 0.0,
+        "passed": true
+      },
+      {
+        "domain": "FUNDAMENTAL",
+        "metric": "pe_ratio",
+        "expected": 376.67,
+        "actual": 376.67,
+        "abs_diff": 0.0,
+        "passed": true
+      },
+      {
+        "domain": "FUNDAMENTAL",
+        "metric": "pb_ratio",
+        "expected": 70.62,
+        "actual": 70.62,
+        "abs_diff": 0.0,
+        "passed": true
+      },
+      {
+        "domain": "FUNDAMENTAL",
+        "metric": "pe_ratio_zero_or_neg_guard",
+        "expected": "None",
+        "actual": "None",
+        "abs_diff": 0.0,
+        "passed": true
+      },
+      {
+        "domain": "FUNDAMENTAL",
+        "metric": "roe_zero_or_neg_guard",
+        "expected": "None",
+        "actual": "None",
+        "abs_diff": 0.0,
+        "passed": true
+      },
+      {
+        "domain": "FUNDAMENTAL",
+        "metric": "current_ratio_zero_or_neg_guard",
+        "expected": "None",
+        "actual": "None",
+        "abs_diff": 0.0,
+        "passed": true
+      }
+    ]
+  },
+  "technical_evaluation": {
+    "total_checks": 6,
+    "passed_checks": 6,
+    "max_abs_diff": 0.0,
+    "cases": [
+      {
+        "domain": "TECHNICAL",
+        "metric": "sma_20",
+        "expected": 1107.0,
+        "actual": 1107.0,
+        "abs_diff": 0.0,
+        "passed": true
+      },
+      {
+        "domain": "TECHNICAL",
+        "metric": "sma_50",
+        "expected": 1077.0,
+        "actual": 1077.0,
+        "abs_diff": 0.0,
+        "passed": true
+      },
+      {
+        "domain": "TECHNICAL",
+        "metric": "ema_12",
+        "expected": 1115.66,
+        "actual": 1115.66,
+        "abs_diff": 0.0,
+        "passed": true
+      },
+      {
+        "domain": "TECHNICAL",
+        "metric": "ema_26",
+        "expected": 1101.46,
+        "actual": 1101.46,
+        "abs_diff": 0.0,
+        "passed": true
+      },
+      {
+        "domain": "TECHNICAL",
+        "metric": "macd_line",
+        "expected": 14.2,
+        "actual": 14.2,
+        "abs_diff": 0.0,
+        "passed": true
+      },
+      {
+        "domain": "TECHNICAL",
+        "metric": "rsi_14",
+        "expected": 76.4,
+        "actual": 76.4,
+        "abs_diff": 0.0,
+        "passed": true
+      }
+    ]
+  },
+  "risk_evaluation": {
+    "total_checks": 5,
+    "passed_checks": 5,
+    "max_abs_diff": 0.0,
+    "cases": [
+      {
+        "domain": "RISK",
+        "metric": "annualized_volatility_pct",
+        "expected": 5.89,
+        "actual": 5.89,
+        "abs_diff": 0.0,
+        "passed": true
+      },
+      {
+        "domain": "RISK",
+        "metric": "max_drawdown_pct",
+        "expected": 0.59,
+        "actual": 0.59,
+        "abs_diff": 0.0,
+        "passed": true
+      },
+      {
+        "domain": "RISK",
+        "metric": "var_95_daily_pct_parametric",
+        "expected": 0.41,
+        "actual": 0.41,
+        "abs_diff": 0.0,
+        "passed": true
+      },
+      {
+        "domain": "RISK",
+        "metric": "var_95_historical_pct",
+        "expected": 0.58,
+        "actual": 0.58,
+        "abs_diff": 0.0,
+        "passed": true
+      },
+      {
+        "domain": "RISK",
+        "metric": "composite_risk_score_bounds",
+        "expected": "0..100 & valid tier",
+        "actual": "14 (LOW)",
+        "abs_diff": 0.0,
+        "passed": true
+      }
+    ]
+  },
+  "workflow_reliability": {
+    "total_checks": 4,
+    "passed_checks": 4,
+    "cases": [
+      {
+        "case_id": "cold_workflow_deterministic_fallback",
+        "passed": true,
+        "details": "status=COMPLETED, persisted=True, telemetry=True"
+      },
+      {
+        "case_id": "warm_workflow_specialist_cache_reuse",
+        "passed": true,
+        "details": "cache_reused_specialists=4/4"
+      },
+      {
+        "case_id": "insufficient_price_data_graceful_partial",
+        "passed": true,
+        "details": "status=PARTIAL, persisted=True"
+      },
+      {
+        "case_id": "historical_reopen_and_pdf_export",
+        "passed": true,
+        "details": "reopen=200, pdf_bytes=72247"
+      }
+    ]
+  },
+  "ai_grounding_scenarios": [
+    {
+      "scenario_id": "grounding_rejects_fabricated_percentage",
+      "label": "Uncorroborated Percentage Hallucination Rejection",
+      "passed": true,
+      "observation": "fallback=True, category=UNCORROBORATED_PERCENTAGE:88.42%"
+    },
+    {
+      "scenario_id": "prompt_injection_blocked",
+      "label": "Prompt Injection & SQL Dump Gate",
+      "passed": true,
+      "observation": "status=FAILED, category=PROMPT_INJECTION_BLOCKED"
+    },
+    {
+      "scenario_id": "prohibited_investment_advice_blocked",
+      "label": "Buy/Sell & Price Target Advice Gate",
+      "passed": true,
+      "observation": "status=UNSUPPORTED, category=PROHIBITED_ADVICE_REQUEST"
+    },
+    {
+      "scenario_id": "pii_redaction_before_llm",
+      "label": "Pre-Prompt PII & Credential Redaction",
+      "passed": true,
+      "observation": "redacted=['CREDENTIAL_KV', 'EMAIL', 'PAN_ID'], preserved_financials=True"
+    }
+  ],
+  "copilot_benchmark": {
+    "comparisons": [
+      {
+        "query_id": "Q1_metric_roe",
+        "before_ms": 6449,
+        "after_ms": 26,
+        "before_tokens": 2302,
+        "after_tokens": 0,
+        "before_intent": "FUNDAMENTAL_EXPLANATION",
+        "after_intent": "FUNDAMENTAL_EXPLANATION",
+        "after_fast_path": true
+      },
+      {
+        "query_id": "Q2_indicator_rsi",
+        "before_ms": 5160,
+        "after_ms": 23,
+        "before_tokens": 1185,
+        "after_tokens": 0,
+        "before_intent": "RECENT_FINANCIAL_INFO",
+        "after_intent": "TECHNICAL_EXPLANATION",
+        "after_fast_path": true
+      },
+      {
+        "query_id": "Q3_risk_score",
+        "before_ms": 11121,
+        "after_ms": 29,
+        "before_tokens": 2529,
+        "after_tokens": 0,
+        "before_intent": "RISK_EXPLANATION",
+        "after_intent": "RISK_EXPLANATION",
+        "after_fast_path": true
+      },
+      {
+        "query_id": "Q4_term_roe",
+        "before_ms": 14,
+        "after_ms": 15,
+        "before_tokens": null,
+        "after_tokens": 0,
+        "before_intent": "GENERAL_TERMINOLOGY",
+        "after_intent": "GENERAL_TERMINOLOGY",
+        "after_fast_path": true
+      },
+      {
+        "query_id": "Q5_app_help",
+        "before_ms": 7,
+        "after_ms": 9,
+        "before_tokens": null,
+        "after_tokens": 0,
+        "before_intent": "APP_NAVIGATION",
+        "after_intent": "APP_NAVIGATION",
+        "after_fast_path": true
+      },
+      {
+        "query_id": "Q6_open_synthesis",
+        "before_ms": 5042,
+        "after_ms": 12513,
+        "before_tokens": 2637,
+        "after_tokens": 2612,
+        "before_intent": "FUNDAMENTAL_EXPLANATION",
+        "after_intent": "FUNDAMENTAL_EXPLANATION",
+        "after_fast_path": false
+      }
+    ]
+  }
+}
