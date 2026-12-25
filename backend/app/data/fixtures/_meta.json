@@ -1,0 +1,38 @@
+{
+  "AAPL": {
+    "captured_at": "2026-11-11T14:42:08+00:00",
+    "currency": "USD",
+    "exchange": "NASDAQ",
+    "fifty_two_week_high": 355.3800048828125,
+    "fifty_two_week_low": 243.4199981689453,
+    "period": "5Y",
+    "timezone": "America/New_York"
+  },
+  "MSFT": {
+    "captured_at": "2026-11-11T14:42:10+00:00",
+    "currency": "USD",
+    "exchange": "NASDAQ",
+    "fifty_two_week_high": 559.1500244140625,
+    "fifty_two_week_low": 349.20001220703125,
+    "period": "5Y",
+    "timezone": "America/New_York"
+  },
+  "RELIANCE.NS": {
+    "captured_at": "2026-11-11T14:42:02+00:00",
+    "currency": "INR",
+    "exchange": "NSE",
+    "fifty_two_week_high": 1611.800048828125,
+    "fifty_two_week_low": 1152.199951171875,
+    "period": "5Y",
+    "timezone": "Asia/Kolkata"
+  },
+  "TCS.NS": {
+    "captured_at": "2026-11-11T14:42:06+00:00",
+    "currency": "INR",
+    "exchange": "NSE",
+    "fifty_two_week_high": 3350.0,
+    "fifty_two_week_low": 1976.800048828125,
+    "period": "5Y",
+    "timezone": "Asia/Kolkata"
+  }
+}

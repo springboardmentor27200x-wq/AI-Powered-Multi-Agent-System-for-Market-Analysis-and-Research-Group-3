@@ -1,0 +1,37 @@
+# Python
+backend/.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Node
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Env
+.env
+*.local
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+
+# Local app review notes
+/.local-review/
+
+# SQLite write-ahead log and shared memory
+*.db-shm
+*.db-wal
+
+# Isolated local PostgreSQL clusters
+/.postgres-demo/
+/.postgres-live/

@@ -1,0 +1,98 @@
+import { randomUUID } from 'node:crypto'
+import { readFile } from 'node:fs/promises'
+import { expect, test } from '@playwright/test'
+
+test('research a listing, inspect its evidence and reopen the saved report', async ({ page }) => {
+  const email = `research-${randomUUID()}@example.com`
+  const password = randomUUID()
+  const errors: string[] = []
+  page.on('pageerror', error => errors.push(error.message))
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  async function authenticate(action: string) {
+    await page.getByLabel('Email', { exact: true }).fill(email)
+    await page.getByLabel('Password', { exact: true }).fill(password)
+    await button(action).click()
+  }
+  const search = page.getByRole('combobox', { name: 'Search stocks' })
+  async function openStock(ticker: string) {
+    await search.fill(ticker)
+    await expect(page.getByRole('option').first()).toContainText(ticker)
+    await search.press('Enter')
+    await expect(page.getByRole('heading', { name: ticker, exact: true })).toBeVisible()
+  }
+
+  await page.goto('/register')
+  await authenticate('Create account')
+  await search.fill('zzzz-no-match')
+  await expect(page.getByText(/No matching stocks/)).toBeVisible()
+  await search.fill('Shopify')
+  await expect(page.getByRole('option', { name: /SHOP.*Shopify Inc.*NASDAQ/ })).toBeVisible()
+  await openStock('NVDA')
+  await expect(button('Retry price data')).toBeVisible()
+  await openStock('AAPL')
+  const chart = page.getByTestId('price-chart')
+  await expect(button('Refresh prices')).toBeVisible()
+  await expect(chart.locator('.scatterlayer .js-line').first()).toBeVisible()
+  await button('Candlesticks').click()
+  await expect(chart.locator('.boxlayer path').first()).toBeVisible()
+  await Promise.all([
+    page.waitForResponse(res => res.url().includes('/prices?period=1Y') && res.ok()),
+    button('1Y').click(),
+  ])
+  await button('Save to watchlist').click()
+  await expect(button('In watchlist')).toBeVisible()
+  await button('Run research').click()
+  await expect(page.getByText('4 of 4 analyses available')).toBeVisible()
+  await page.getByRole('tab', { name: 'Technical' }).click()
+  await button('RSI').click()
+  await expect(page.getByTestId('indicator-chart').locator('.js-line').first()).toBeVisible()
+
+  await button('Save report').click()
+  await button('Save research report').click()
+  await expect(page).toHaveURL(/\/reports\/\d+$/)
+  const reportUrl = page.url()
+  await expect(page.getByRole('heading', { name: /AAPL · Apple/ })).toBeVisible()
+  const citation = page.locator('a[href^="#evidence-"]').first()
+  const target = await citation.getAttribute('href')
+  await citation.click()
+  await expect(page.locator(target!)).toBeInViewport()
+  await expect(page.locator(target!)).toContainText('AAPL')
+  const downloaded = page.waitForEvent('download')
+  await page.getByRole('button', { name: /Markdown/i }).click()
+  const download = await downloaded
+  expect(download.suggestedFilename()).toMatch(/\.md$/)
+  const markdown = await readFile(await download.path(), 'utf8')
+  expect(markdown).toContain('AAPL')
+  expect(markdown).toContain('1Y')
+  expect(markdown).toContain('## Sources')
+  expect(markdown).toContain('Retrieved ')
+
+  const nav = page.getByRole('navigation', { name: 'Workspace' })
+  await nav.getByText('Research', { exact: true }).click()
+  await expect(page.getByRole('region', { name: 'Your watchlist' })).toContainText('AAPL')
+  await nav.getByText('Saved reports').click()
+  await page.getByRole('link', { name: /AAPL · Apple/ }).click()
+  await expect(page).toHaveURL(reportUrl)
+  await button('Log out').click()
+  await expect(page).toHaveURL(/\/login$/)
+  await page.goto(reportUrl)
+  await authenticate('Sign in')
+  await expect(page).toHaveURL(reportUrl)
+  await expect(page.getByRole('heading', { name: 'Evidence and sources' })).toBeVisible()
+  await nav.getByText('Preferences').click()
+  await page.getByLabel('Preferred market').selectOption('IN')
+  await page.getByLabel('Default analysis period').selectOption('5Y')
+  await button('Save preferences').click()
+  await expect(page.getByText('Preferences saved.')).toBeVisible()
+  await page.reload()
+  await expect(page.getByLabel('Preferred market')).toHaveValue('IN')
+  await page.setViewportSize({ width: 390, height: 844 })
+  await nav.getByText('Research', { exact: true }).click()
+  await search.fill('RELIANCE.NS')
+  await expect(page.getByRole('option', { name: /RELIANCE.*NSE/ })).toBeVisible()
+  await search.press('Enter')
+  await expect(chart).toHaveAccessibleName(/INR/)
+  await expect(button('5Y')).toHaveAttribute('aria-pressed', 'true')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+  expect(errors).toEqual([])
+})

@@ -1,0 +1,5 @@
+<rss version="2.0"><channel>
+<title>Synthetic demo headlines</title>
+<item><title>AAPL beats estimates in simulated earnings release</title><source>Synthetic demo newsroom</source><description>In this simulated release, Apple reported quarterly earnings above the consensus estimate.</description><link>https://example.org/demo/aapl-earnings</link><pubDate>Mon, 09 Nov 2026 12:00:00 GMT</pubDate></item>
+<item><title>Reliance Industries cuts guidance in simulated update</title><source>Synthetic demo newsroom</source><description>In this simulated update, Reliance lowered its earnings outlook for the coming quarter.</description><link>https://example.org/demo/reliance-guidance</link><pubDate>Tue, 10 Nov 2026 09:00:00 GMT</pubDate></item>
+</channel></rss>

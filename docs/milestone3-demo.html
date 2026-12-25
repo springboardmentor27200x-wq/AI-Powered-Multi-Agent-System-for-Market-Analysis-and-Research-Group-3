@@ -1,0 +1,94 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Milestone 3 · Supervisor demo</title><style>
+body{max-width:56rem;margin:auto;padding:2rem 1rem;font:1rem/1.6 system-ui;color:#17352d}
+h2{border-top:2px solid;padding-top:1rem}th,td{text-align:left;padding:.3rem .65rem}
+th{background:#e8f2ed}a{color:#006848}:target{background:#fff1ab}p{overflow-wrap:anywhere}
+</style><main><h1>Milestone 3 · Supervisor demo</h1>
+<p>Two saved reports from a LangGraph run using recorded market inputs and Gemini.
+Both reports were reopened after restarting the API application using a temporary SQLite database.</p>
+<p>Start with RELIANCE to trace a disagreement to its sources. Then compare MSFT,
+where the supervisor completed the report despite missing financial and news data.</p>
+<section><h2>Reliance Industries Ltd (RELIANCE)</h2>
+<p>Task 1 · Saved report 1 · 1Y · gemini-flash-lite-latest</p>
+<table><tr><th>Agent</th><th>Execution</th><th>Evidence quality</th><th>Attempts</th></tr>
+<tr><td>fundamental</td><td>completed</td><td>partial</td><td>1</td></tr>
+<tr><td>technical</td><td>completed</td><td>partial</td><td>1</td></tr>
+<tr><td>news</td><td>completed</td><td>success</td><td>1</td></tr>
+<tr><td>risk</td><td>completed</td><td>partial</td><td>1</td></tr>
+<tr><td>report</td><td>completed</td><td>—</td><td>1</td></tr>
+</table><h3>Model interpretation</h3>
+<p>The company demonstrates solid fundamental performance, characterized by positive revenue expansion, steady profitability, moderate leverage, and strong returns on equity. <a href="#report-1-e1">Evidence 1</a> · <a href="#report-1-e2">Evidence 2</a> · <a href="#report-1-e3">Evidence 3</a> · <a href="#report-1-e4">Evidence 4</a> · <a href="#report-1-e7">Evidence 7</a> · <a href="#report-1-e8">Evidence 8</a></p>
+<p>Valuation multiples appear elevated relative to book value and earnings, pointing toward high market expectations. <a href="#report-1-e5">Evidence 5</a> · <a href="#report-1-e6">Evidence 6</a></p>
+<p>Technical indicators reflect an ongoing upward price trend supported by momentum measures, alongside elevated volatility and a history of significant historical drawdowns. <a href="#report-1-e9">Evidence 9</a> · <a href="#report-1-e10">Evidence 10</a> · <a href="#report-1-e11">Evidence 11</a> · <a href="#report-1-e14">Evidence 14</a> · <a href="#report-1-e15">Evidence 15</a> · <a href="#report-1-e16">Evidence 16</a></p>
+<p>Conflicting signals arise from the divergence between positive business expansion metrics and negative news sentiment surrounding lowered forward earnings expectations. <a href="#report-1-e12">Evidence 12</a> · <a href="#report-1-e13">Evidence 13</a> · <a href="#report-1-e17">Evidence 17</a> · <a href="#report-1-e18">Evidence 18</a></p>
+<h3>Conflicting findings</h3>
+<p id="report-1-e17"><b>Evidence 17</b> · calculated metric · Diverging signals: fundamental (annual revenue growth 20.0%) and news (0 positive and 1 negative headlines). <a href="#report-1-s1">Source 1</a> · <a href="#report-1-s3">Source 3</a></p>
+<p id="report-1-e18"><b>Evidence 18</b> · calculated metric · Diverging signals: technical (MACD 28.8 on 2026-11-11) and news (0 positive and 1 negative headlines). <a href="#report-1-s2">Source 2</a> · <a href="#report-1-s3">Source 3</a></p>
+<h3>Fundamentals</h3>
+<p id="report-1-e1"><b>Evidence 1</b> · calculated metric · revenue_growth = 0.2 (2025-03-31) <a href="#report-1-s1">Source 1</a></p>
+<p id="report-1-e2"><b>Evidence 2</b> · calculated metric · net_margin = 0.1 (2025-03-31) <a href="#report-1-s1">Source 1</a></p>
+<p id="report-1-e3"><b>Evidence 3</b> · calculated metric · debt_to_equity = 0.5 (2025-03-31) <a href="#report-1-s1">Source 1</a></p>
+<p id="report-1-e4"><b>Evidence 4</b> · calculated metric · roe = 0.24 (2025-03-31) <a href="#report-1-s1">Source 1</a></p>
+<p id="report-1-e5"><b>Evidence 5</b> · calculated metric · price_to_annual_earnings = 75 (2025-03-31) <a href="#report-1-s1">Source 1</a></p>
+<p id="report-1-e6"><b>Evidence 6</b> · calculated metric · price_to_book = 15 (2025-03-31) <a href="#report-1-s1">Source 1</a></p>
+<p id="report-1-e7"><b>Evidence 7</b> · fact · Annual net income moved from 110 INR (2024-03-31) to 120 (2025-03-31). <a href="#report-1-s1">Source 1</a></p>
+<p id="report-1-e8"><b>Evidence 8</b> · calculated metric · Annual revenue growth was 20.0%. <a href="#report-1-s1">Source 1</a></p>
+<p><b>Limitation</b> · Latest financial year ended over 18 months ago (2025-03-31).</p>
+<h3>Technicals</h3>
+<p id="report-1-e9"><b>Evidence 9</b> · calculated metric · RSI(14) was 70.25 on 2026-11-11. <a href="#report-1-s2">Source 2</a></p>
+<p id="report-1-e10"><b>Evidence 10</b> · calculated metric · MACD(12,26) was 28.83. <a href="#report-1-s2">Source 2</a></p>
+<p id="report-1-e11"><b>Evidence 11</b> · calculated metric · Upward trend on 2026-11-11: adjusted close 1335.40, 20-session average 1232.67, MACD 28.83. <a href="#report-1-s2">Source 2</a></p>
+<p><b>Limitation</b> · Input price quality is degraded.</p>
+<h3>News and sentiment</h3>
+<p id="report-1-e12"><b>Evidence 12</b> · fact · In this simulated update, Reliance lowered its earnings outlook for the coming quarter. <a href="#report-1-s3">Source 3</a></p>
+<p id="report-1-e13"><b>Evidence 13</b> · calculated metric · Headline sentiment: negative. <a href="#report-1-s3">Source 3</a></p>
+<h3>Risk</h3>
+<p id="report-1-e14"><b>Evidence 14</b> · calculated metric · Maximum observed peak-to-trough decline was 26.94%. <a href="#report-1-s2">Source 2</a></p>
+<p id="report-1-e15"><b>Evidence 15</b> · calculated metric · Annualized historical volatility was 24.31%. <a href="#report-1-s2">Source 2</a></p>
+<p id="report-1-e16"><b>Evidence 16</b> · calculated metric · Historical stress scenario: repeating this window&#x27;s 26.9% drawdown from the last adjusted close of 1335.40 would give 975.66 INR. This scenario has no assigned probability. <a href="#report-1-s2">Source 2</a></p>
+<p><b>Limitation</b> · stale_data: Latest bar is 2026-11-11 but today is 2026-12-01.</p>
+<p><b>Limitation</b> · fundamental: Latest financial year ended over 18 months ago (2025-03-31).</p>
+<p><b>Limitation</b> · technical: Input price quality is degraded.</p>
+<h3>Sources</h3>
+<p id="report-1-s1"><b>Source 1</b> · <a href="https://example.org/synthetic-fundamentals/RELIANCE.NS">Synthetic annual statements and valuation for RELIANCE.NS</a> · Retrieved 2025-12-01T00:00:00Z</p>
+<p id="report-1-s2"><b>Source 2</b> · <a href="https://finance.yahoo.com/quote/RELIANCE.NS/history/">recorded daily adjusted closes for RELIANCE.NS</a> · Retrieved 2026-11-11T14:42:02Z</p>
+<p id="report-1-s3"><b>Source 3</b> · <a href="https://example.org/demo/reliance-guidance">Reliance Industries cuts guidance in simulated update</a> · Published or updated 2026-11-10T09:00:00Z · Retrieved 2026-11-10T12:00:00Z</p>
+</section>
+<section><h2>Microsoft Corporation (MSFT)</h2>
+<p>Task 2 · Saved report 2 · 1Y · gemini-flash-lite-latest</p>
+<table><tr><th>Agent</th><th>Execution</th><th>Evidence quality</th><th>Attempts</th></tr>
+<tr><td>fundamental</td><td>completed</td><td>unavailable</td><td>1</td></tr>
+<tr><td>technical</td><td>completed</td><td>partial</td><td>1</td></tr>
+<tr><td>news</td><td>completed</td><td>unavailable</td><td>1</td></tr>
+<tr><td>risk</td><td>completed</td><td>partial</td><td>1</td></tr>
+<tr><td>report</td><td>completed</td><td>—</td><td>1</td></tr>
+</table><h3>Model interpretation</h3>
+<p>Technical indicators suggest a mildly positive momentum state with price trading above the short-term moving average alongside a neutral relative strength index. <a href="#report-2-e1">Evidence 1</a> · <a href="#report-2-e3">Evidence 3</a></p>
+<p>Risk metrics indicate notable historical volatility and a substantial maximum observed drawdown, reflecting material historical vulnerability in stress scenarios. <a href="#report-2-e4">Evidence 4</a> · <a href="#report-2-e5">Evidence 5</a> · <a href="#report-2-e6">Evidence 6</a></p>
+<p>Conflicting signals appear between the constructive short-term upward price trend and the presence of severe historical drawdown risks. <a href="#report-2-e3">Evidence 3</a> · <a href="#report-2-e4">Evidence 4</a></p>
+<p>Important analytical gaps exist due to unavailable fundamental data, a complete lack of matching news headlines, and degraded price data quality. <a href="#report-2-e1">Evidence 1</a> · <a href="#report-2-e2">Evidence 2</a> · <a href="#report-2-e3">Evidence 3</a> · <a href="#report-2-e4">Evidence 4</a> · <a href="#report-2-e5">Evidence 5</a> · <a href="#report-2-e6">Evidence 6</a></p>
+<h3>Conflicting findings</h3>
+<p>No findings reported for this section.</p>
+<h3>Fundamentals</h3>
+<p>No findings reported for this section.</p>
+<p><b>Limitation</b> · Fundamentals provider unavailable: No fundamentals fixture available by the requested date</p>
+<h3>Technicals</h3>
+<p id="report-2-e1"><b>Evidence 1</b> · calculated metric · RSI(14) was 51.84 on 2026-11-11. <a href="#report-2-s4">Source 4</a></p>
+<p id="report-2-e2"><b>Evidence 2</b> · calculated metric · MACD(12,26) was 4.468. <a href="#report-2-s4">Source 4</a></p>
+<p id="report-2-e3"><b>Evidence 3</b> · calculated metric · Upward trend on 2026-11-11: adjusted close 532.06, 20-session average 531.01, MACD 4.47. <a href="#report-2-s4">Source 4</a></p>
+<p><b>Limitation</b> · Input price quality is degraded.</p>
+<h3>News and sentiment</h3>
+<p>No findings reported for this section.</p>
+<p><b>Limitation</b> · No matching dated headlines in the available feed snapshot.</p>
+<h3>Risk</h3>
+<p id="report-2-e4"><b>Evidence 4</b> · calculated metric · Maximum observed peak-to-trough decline was 30.53%. <a href="#report-2-s4">Source 4</a></p>
+<p id="report-2-e5"><b>Evidence 5</b> · calculated metric · Annualized historical volatility was 33.94%. <a href="#report-2-s4">Source 4</a></p>
+<p id="report-2-e6"><b>Evidence 6</b> · calculated metric · Historical stress scenario: repeating this window&#x27;s 30.5% drawdown from the last adjusted close of 532.06 would give 369.60 USD. This scenario has no assigned probability. <a href="#report-2-s4">Source 4</a></p>
+<p><b>Limitation</b> · stale_data: Latest bar is 2026-11-11 but today is 2026-12-01.</p>
+<p><b>Limitation</b> · fundamental: Fundamentals provider unavailable: No fundamentals fixture available by the requested date</p>
+<p><b>Limitation</b> · technical: Input price quality is degraded.</p>
+<p><b>Limitation</b> · news: No matching dated headlines in the available feed snapshot.</p>
+<h3>Sources</h3>
+<p id="report-2-s4"><b>Source 4</b> · <a href="https://finance.yahoo.com/quote/MSFT/history/">recorded daily adjusted closes for MSFT</a> · Retrieved 2026-11-11T14:42:10Z</p>
+</section></main></html>

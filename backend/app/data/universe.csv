@@ -1,0 +1,51 @@
+symbol,exchange,name,sector
+AAPL,NASDAQ,Apple Inc.,Information Technology
+MSFT,NASDAQ,Microsoft Corporation,Information Technology
+GOOGL,NASDAQ,Alphabet Inc.,Communication Services
+AMZN,NASDAQ,Amazon.com Inc.,Consumer Discretionary
+NVDA,NASDAQ,NVIDIA Corporation,Information Technology
+META,NASDAQ,Meta Platforms Inc.,Communication Services
+TSLA,NASDAQ,Tesla Inc.,Consumer Discretionary
+NFLX,NASDAQ,Netflix Inc.,Communication Services
+AMD,NASDAQ,Advanced Micro Devices Inc.,Information Technology
+INTC,NASDAQ,Intel Corporation,Information Technology
+CSCO,NASDAQ,Cisco Systems Inc.,Information Technology
+JPM,NYSE,JPMorgan Chase & Co.,Financials
+V,NYSE,Visa Inc.,Financials
+JNJ,NYSE,Johnson & Johnson,Health Care
+WMT,NYSE,Walmart Inc.,Consumer Staples
+PG,NYSE,Procter & Gamble Co.,Consumer Staples
+XOM,NYSE,Exxon Mobil Corporation,Energy
+UNH,NYSE,UnitedHealth Group Inc.,Health Care
+HD,NYSE,Home Depot Inc.,Consumer Discretionary
+MA,NYSE,Mastercard Inc.,Financials
+DIS,NYSE,Walt Disney Co.,Communication Services
+PFE,NYSE,Pfizer Inc.,Health Care
+KO,NYSE,Coca-Cola Co.,Consumer Staples
+PEP,NYSE,PepsiCo Inc.,Consumer Staples
+BA,NYSE,Boeing Co.,Industrials
+RELIANCE,NSE,Reliance Industries Ltd,Energy
+TCS,NSE,Tata Consultancy Services Ltd,Information Technology
+HDFCBANK,NSE,HDFC Bank Ltd,Financials
+INFY,NSE,Infosys Ltd,Information Technology
+ICICIBANK,NSE,ICICI Bank Ltd,Financials
+HINDUNILVR,NSE,Hindustan Unilever Ltd,Consumer Staples
+SBIN,NSE,State Bank of India,Financials
+BHARTIARTL,NSE,Bharti Airtel Ltd,Communication Services
+ITC,NSE,ITC Ltd,Consumer Staples
+KOTAKBANK,NSE,Kotak Mahindra Bank Ltd,Financials
+LT,NSE,Larsen & Toubro Ltd,Industrials
+AXISBANK,NSE,Axis Bank Ltd,Financials
+ASIANPAINT,NSE,Asian Paints Ltd,Consumer Discretionary
+MARUTI,NSE,Maruti Suzuki India Ltd,Consumer Discretionary
+TITAN,NSE,Titan Company Ltd,Consumer Discretionary
+ULTRACEMCO,NSE,UltraTech Cement Ltd,Materials
+WIPRO,NSE,Wipro Ltd,Information Technology
+NESTLEIND,NSE,Nestle India Ltd,Consumer Staples
+POWERGRID,NSE,Power Grid Corporation of India Ltd,Utilities
+NTPC,NSE,NTPC Ltd,Utilities
+SUNPHARMA,NSE,Sun Pharmaceutical Industries Ltd,Health Care
+TATASTEEL,NSE,Tata Steel Ltd,Materials
+BAJFINANCE,NSE,Bajaj Finance Ltd,Financials
+ADANIENT,NSE,Adani Enterprises Ltd,Industrials
+HCLTECH,NSE,HCL Technologies Ltd,Information Technology

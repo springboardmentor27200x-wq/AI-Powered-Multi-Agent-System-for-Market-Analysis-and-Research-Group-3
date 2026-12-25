@@ -1,0 +1,125 @@
+[
+  {
+    "agent": "fundamental",
+    "status": "partial",
+    "request": {
+      "instrument": {
+        "id": 1,
+        "symbol": "AAPL",
+        "exchange": "NASDAQ",
+        "market": "US",
+        "provider_symbol": "AAPL",
+        "currency": "USD",
+        "timezone": "America/New_York"
+      },
+      "period": "2Y",
+      "as_of": "2025-01-01"
+    },
+    "sources": [
+      {
+        "title": "Synthetic contract example",
+        "url": "https://example.org/fixture",
+        "retrieved_at": "2025-01-01T00:00:00Z"
+      }
+    ],
+    "findings": [
+      "Net margin was 20%."
+    ],
+    "limitations": [
+      "Equity unavailable."
+    ],
+    "ratios": {
+      "net_margin": 0.2
+    }
+  },
+  {
+    "agent": "technical",
+    "status": "success",
+    "request": {
+      "instrument": {
+        "id": 1,
+        "symbol": "AAPL",
+        "exchange": "NASDAQ",
+        "market": "US",
+        "provider_symbol": "AAPL",
+        "currency": "USD",
+        "timezone": "America/New_York"
+      },
+      "period": "2Y",
+      "as_of": "2025-01-01"
+    },
+    "sources": [
+      {
+        "title": "Synthetic contract example",
+        "url": "https://example.org/fixture",
+        "retrieved_at": "2025-01-01T00:00:00Z"
+      }
+    ],
+    "findings": [
+      "EMA exceeds SMA."
+    ],
+    "limitations": [],
+    "indicators": [
+      {
+        "date": "2024-12-31",
+        "sma": 100,
+        "ema": 101,
+        "rsi": 55,
+        "macd": 1
+      }
+    ]
+  },
+  {
+    "agent": "news",
+    "status": "unavailable",
+    "request": {
+      "instrument": {
+        "id": 1,
+        "symbol": "AAPL",
+        "exchange": "NASDAQ",
+        "market": "US",
+        "provider_symbol": "AAPL",
+        "currency": "USD",
+        "timezone": "America/New_York"
+      },
+      "period": "2Y",
+      "as_of": "2025-01-01"
+    },
+    "sources": [],
+    "findings": [],
+    "limitations": [
+      "Feed unavailable."
+    ],
+    "articles": []
+  },
+  {
+    "agent": "risk",
+    "status": "success",
+    "request": {
+      "instrument": {
+        "id": 1,
+        "symbol": "AAPL",
+        "exchange": "NASDAQ",
+        "market": "US",
+        "provider_symbol": "AAPL",
+        "currency": "USD",
+        "timezone": "America/New_York"
+      },
+      "period": "2Y",
+      "as_of": "2025-01-01"
+    },
+    "sources": [
+      {
+        "title": "Synthetic contract example",
+        "url": "https://example.org/fixture",
+        "retrieved_at": "2025-01-01T00:00:00Z"
+      }
+    ],
+    "findings": [
+      "Maximum drawdown was 10%."
+    ],
+    "limitations": [],
+    "annualized_volatility": 0.2,
+    "maximum_drawdown": -0.1
+  }
+]

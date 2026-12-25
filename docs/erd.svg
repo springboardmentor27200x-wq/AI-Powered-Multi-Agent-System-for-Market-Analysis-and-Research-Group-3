@@ -1,0 +1,330 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 1160" width="1300" height="1160">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#5b8def"/></marker></defs>
+<rect width="1300" height="1160" fill="#0f1115"/>
+<text x="32" y="46" fill="#e6e8ee" font-size="20" font-weight="700" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">Milestone 1 — database schema</text>
+<text x="32" y="71" fill="#9aa3b2" font-size="11.5" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">10 tables · SQLAlchemy 2.x + Alembic · SQLite locally, PostgreSQL by configuration</text>
+<path d="M 460 208.5 C 430.0 208.5, 430.0 193.5, 400 193.5" fill="none" stroke="#5b8def" stroke-opacity="0.5" stroke-width="1.1" marker-end="url(#arrow)"/>
+<path d="M 80 708.5 H 34 V 193.5 H 80" fill="none" stroke="#5b8def" stroke-opacity="0.45" stroke-width="1.1" marker-end="url(#arrow)"/>
+<path d="M 80 723.5 H 48 V 428.5 H 80" fill="none" stroke="#5b8def" stroke-opacity="0.45" stroke-width="1.1" marker-end="url(#arrow)"/>
+<path d="M 460 428.5 C 430.0 428.5, 430.0 428.5, 400 428.5" fill="none" stroke="#5b8def" stroke-opacity="0.5" stroke-width="1.1" marker-end="url(#arrow)"/>
+<path d="M 460 708.5 C 430.0 708.5, 430.0 428.5, 400 428.5" fill="none" stroke="#5b8def" stroke-opacity="0.5" stroke-width="1.1" marker-end="url(#arrow)"/>
+<path d="M 460 968.5 C 430.0 968.5, 430.0 193.5, 400 193.5" fill="none" stroke="#5b8def" stroke-opacity="0.5" stroke-width="1.1" marker-end="url(#arrow)"/>
+<path d="M 460 983.5 C 436.0 983.5, 436.0 428.5, 400 428.5" fill="none" stroke="#5b8def" stroke-opacity="0.5" stroke-width="1.1" marker-end="url(#arrow)"/>
+<path d="M 880 208.5 C 845.0 208.5, 845.0 953.5, 810 953.5" fill="none" stroke="#5b8def" stroke-opacity="0.5" stroke-width="1.1" marker-end="url(#arrow)"/>
+<path d="M 880 408.5 C 851.0 408.5, 851.0 953.5, 810 953.5" fill="none" stroke="#5b8def" stroke-opacity="0.5" stroke-width="1.1" marker-end="url(#arrow)"/>
+<path d="M 880 623.5 C 857.0 623.5, 857.0 953.5, 810 953.5" fill="none" stroke="#5b8def" stroke-opacity="0.5" stroke-width="1.1" marker-end="url(#arrow)"/>
+<rect x="80" y="150" width="320" height="175" rx="8" fill="#171a21" stroke="#2a3140"/>
+<path d="M 80 160 q 0 -10 10 -10 h 4 v 175 h -4 q -10 0 -10 -10 z" fill="#5b8def" opacity="0.85"/>
+<text x="100" y="171" fill="#e6e8ee" font-size="13" font-weight="650" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">users</text>
+<circle cx="384" cy="166" r="3" fill="#57b894"/>
+<line x1="80" y1="182" x2="400" y2="182" stroke="#2a3140"/>
+<rect x="84" y="186.0" width="312" height="15" fill="#1b1f28"/>
+<text x="112" y="197.1" fill="#5b8def" font-size="10" font-weight="600" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">id</text>
+<text x="390" y="197.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">int</text>
+<text x="92" y="197.1" fill="#5b8def" font-size="8" font-weight="700" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">PK</text>
+<text x="112" y="212.1" fill="#57b894" font-size="10" font-weight="600" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">email</text>
+<text x="390" y="212.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">varchar(320)</text>
+<text x="92" y="212.1" fill="#57b894" font-size="8" font-weight="700" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">UK</text>
+<rect x="84" y="216.0" width="312" height="15" fill="#1b1f28"/>
+<text x="112" y="227.1" fill="#9aa3b2" font-size="10" font-weight="400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">password_hash</text>
+<text x="390" y="227.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">varchar(255)</text>
+<text x="112" y="242.1" fill="#9aa3b2" font-size="10" font-weight="400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">full_name</text>
+<text x="390" y="242.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">varchar(120)</text>
+<rect x="84" y="246.0" width="312" height="15" fill="#1b1f28"/>
+<text x="112" y="257.1" fill="#9aa3b2" font-size="10" font-weight="400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">market_pref</text>
+<text x="390" y="257.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">enum</text>
+<text x="112" y="272.1" fill="#9aa3b2" font-size="10" font-weight="400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">default_period</text>
+<text x="390" y="272.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">enum</text>
+<rect x="84" y="276.0" width="312" height="15" fill="#1b1f28"/>
+<text x="112" y="287.1" fill="#9aa3b2" font-size="10" font-weight="400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">is_active</text>
+<text x="390" y="287.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">bool</text>
+<text x="112" y="302.1" fill="#9aa3b2" font-size="10" font-weight="400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">created_at</text>
+<text x="390" y="302.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">datetime</text>
+<rect x="84" y="306.0" width="312" height="15" fill="#1b1f28"/>
+<text x="112" y="317.1" fill="#9aa3b2" font-size="10" font-weight="400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">updated_at</text>
+<text x="390" y="317.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">datetime</text>
+<rect x="80" y="385" width="320" height="205" rx="8" fill="#171a21" stroke="#2a3140"/>
+<path d="M 80 395 q 0 -10 10 -10 h 4 v 205 h -4 q -10 0 -10 -10 z" fill="#4fb3a5" opacity="0.85"/>
+<text x="100" y="406" fill="#e6e8ee" font-size="13" font-weight="650" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">instruments</text>
+<circle cx="384" cy="401" r="3" fill="#57b894"/>
+<line x1="80" y1="417" x2="400" y2="417" stroke="#2a3140"/>
+<rect x="84" y="421.0" width="312" height="15" fill="#1b1f28"/>
+<text x="112" y="432.1" fill="#5b8def" font-size="10" font-weight="600" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">id</text>
+<text x="390" y="432.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">int</text>
+<text x="92" y="432.1" fill="#5b8def" font-size="8" font-weight="700" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">PK</text>
+<text x="112" y="447.1" fill="#9aa3b2" font-size="10" font-weight="400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">symbol</text>
+<text x="390" y="447.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">varchar(32)</text>
+<rect x="84" y="451.0" width="312" height="15" fill="#1b1f28"/>
+<text x="112" y="462.1" fill="#9aa3b2" font-size="10" font-weight="400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">name</text>
+<text x="390" y="462.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">varchar(200)</text>
+<text x="112" y="477.1" fill="#9aa3b2" font-size="10" font-weight="400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">exchange</text>
+<text x="390" y="477.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">enum</text>
+<rect x="84" y="481.0" width="312" height="15" fill="#1b1f28"/>
+<text x="112" y="492.1" fill="#9aa3b2" font-size="10" font-weight="400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">market</text>
+<text x="390" y="492.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">enum</text>
+<text x="112" y="507.1" fill="#9aa3b2" font-size="10" font-weight="400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">currency</text>
+<text x="390" y="507.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">varchar(3)</text>
+<rect x="84" y="511.0" width="312" height="15" fill="#1b1f28"/>
+<text x="112" y="522.1" fill="#9aa3b2" font-size="10" font-weight="400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">timezone</text>
+<text x="390" y="522.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">varchar(64)</text>
+<text x="112" y="537.1" fill="#57b894" font-size="10" font-weight="600" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">provider_symbol</text>
+<text x="390" y="537.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">varchar(32)</text>
+<text x="92" y="537.1" fill="#57b894" font-size="8" font-weight="700" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">UK</text>
+<rect x="84" y="541.0" width="312" height="15" fill="#1b1f28"/>
+<text x="112" y="552.1" fill="#9aa3b2" font-size="10" font-weight="400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">sector</text>
+<text x="390" y="552.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">varchar(64)</text>
+<text x="112" y="567.1" fill="#9aa3b2" font-size="10" font-weight="400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">is_active</text>
+<text x="390" y="567.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">bool</text>
+<rect x="84" y="571.0" width="312" height="15" fill="#1b1f28"/>
+<text x="112" y="582.1" fill="#9aa3b2" font-size="10" font-weight="400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">created_at</text>
+<text x="390" y="582.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">datetime</text>
+<rect x="80" y="650" width="320" height="100" rx="8" fill="#171a21" stroke="#2a3140" stroke-dasharray="4 4"/>
+<path d="M 80 660 q 0 -10 10 -10 h 4 v 100 h -4 q -10 0 -10 -10 z" fill="#8b93a3" opacity="0.85"/>
+<text x="100" y="671" fill="#e6e8ee" font-size="13" font-weight="650" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">saved_stocks</text>
+<text x="388" y="670" fill="#9aa3b2" font-size="9" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">M2-M4</text>
+<line x1="80" y1="682" x2="400" y2="682" stroke="#2a3140"/>
+<rect x="84" y="686.0" width="312" height="15" fill="#1b1f28"/>
+<text x="112" y="697.1" fill="#5b8def" font-size="10" font-weight="600" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">id</text>
+<text x="390" y="697.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">int</text>
+<text x="92" y="697.1" fill="#5b8def" font-size="8" font-weight="700" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">PK</text>
+<text x="112" y="712.1" fill="#d9a05b" font-size="10" font-weight="600" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">user_id</text>
+<text x="390" y="712.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">int</text>
+<text x="92" y="712.1" fill="#d9a05b" font-size="8" font-weight="700" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">FK</text>
+<rect x="84" y="716.0" width="312" height="15" fill="#1b1f28"/>
+<text x="112" y="727.1" fill="#d9a05b" font-size="10" font-weight="600" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">instrument_id</text>
+<text x="390" y="727.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">int</text>
+<text x="92" y="727.1" fill="#d9a05b" font-size="8" font-weight="700" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">FK</text>
+<text x="112" y="742.1" fill="#9aa3b2" font-size="10" font-weight="400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">created_at</text>
+<text x="390" y="742.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">datetime</text>
+<rect x="460" y="150" width="350" height="160" rx="8" fill="#171a21" stroke="#2a3140"/>
+<path d="M 460 160 q 0 -10 10 -10 h 4 v 160 h -4 q -10 0 -10 -10 z" fill="#5b8def" opacity="0.85"/>
+<text x="480" y="171" fill="#e6e8ee" font-size="13" font-weight="650" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">refresh_tokens</text>
+<circle cx="794" cy="166" r="3" fill="#57b894"/>
+<line x1="460" y1="182" x2="810" y2="182" stroke="#2a3140"/>
+<rect x="464" y="186.0" width="342" height="15" fill="#1b1f28"/>
+<text x="492" y="197.1" fill="#5b8def" font-size="10" font-weight="600" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">id</text>
+<text x="800" y="197.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">int</text>
+<text x="472" y="197.1" fill="#5b8def" font-size="8" font-weight="700" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">PK</text>
+<text x="492" y="212.1" fill="#d9a05b" font-size="10" font-weight="600" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">user_id</text>
+<text x="800" y="212.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">int</text>
+<text x="472" y="212.1" fill="#d9a05b" font-size="8" font-weight="700" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">FK</text>
+<rect x="464" y="216.0" width="342" height="15" fill="#1b1f28"/>
+<text x="492" y="227.1" fill="#57b894" font-size="10" font-weight="600" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">token_hash</text>
+<text x="800" y="227.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">sha256</text>
+<text x="472" y="227.1" fill="#57b894" font-size="8" font-weight="700" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">UK</text>
+<text x="492" y="242.1" fill="#9aa3b2" font-size="10" font-weight="400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">expires_at</text>
+<text x="800" y="242.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">datetime</text>
+<rect x="464" y="246.0" width="342" height="15" fill="#1b1f28"/>
+<text x="492" y="257.1" fill="#9aa3b2" font-size="10" font-weight="400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">revoked_at</text>
+<text x="800" y="257.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">datetime</text>
+<text x="492" y="272.1" fill="#9aa3b2" font-size="10" font-weight="400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">user_agent</text>
+<text x="800" y="272.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">varchar(255)</text>
+<rect x="464" y="276.0" width="342" height="15" fill="#1b1f28"/>
+<text x="492" y="287.1" fill="#9aa3b2" font-size="10" font-weight="400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">ip</text>
+<text x="800" y="287.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">varchar(45)</text>
+<text x="492" y="302.1" fill="#9aa3b2" font-size="10" font-weight="400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">created_at</text>
+<text x="800" y="302.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">datetime</text>
+<rect x="460" y="370" width="350" height="220" rx="8" fill="#171a21" stroke="#2a3140"/>
+<path d="M 460 380 q 0 -10 10 -10 h 4 v 220 h -4 q -10 0 -10 -10 z" fill="#4fb3a5" opacity="0.85"/>
+<text x="480" y="391" fill="#e6e8ee" font-size="13" font-weight="650" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">price_bars</text>
+<circle cx="794" cy="386" r="3" fill="#57b894"/>
+<line x1="460" y1="402" x2="810" y2="402" stroke="#2a3140"/>
+<rect x="464" y="406.0" width="342" height="15" fill="#1b1f28"/>
+<text x="492" y="417.1" fill="#5b8def" font-size="10" font-weight="600" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">id</text>
+<text x="800" y="417.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">int</text>
+<text x="472" y="417.1" fill="#5b8def" font-size="8" font-weight="700" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">PK</text>
+<text x="492" y="432.1" fill="#d9a05b" font-size="10" font-weight="600" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">instrument_id</text>
+<text x="800" y="432.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">int</text>
+<text x="472" y="432.1" fill="#d9a05b" font-size="8" font-weight="700" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">FK</text>
+<rect x="464" y="436.0" width="342" height="15" fill="#1b1f28"/>
+<text x="492" y="447.1" fill="#9aa3b2" font-size="10" font-weight="400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">date</text>
+<text x="800" y="447.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">date</text>
+<text x="492" y="462.1" fill="#9aa3b2" font-size="10" font-weight="400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">open</text>
+<text x="800" y="462.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">float</text>
+<rect x="464" y="466.0" width="342" height="15" fill="#1b1f28"/>
+<text x="492" y="477.1" fill="#9aa3b2" font-size="10" font-weight="400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">high</text>
+<text x="800" y="477.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">float</text>
+<text x="492" y="492.1" fill="#9aa3b2" font-size="10" font-weight="400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">low</text>
+<text x="800" y="492.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">float</text>
+<rect x="464" y="496.0" width="342" height="15" fill="#1b1f28"/>
+<text x="492" y="507.1" fill="#9aa3b2" font-size="10" font-weight="400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">close</text>
+<text x="800" y="507.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">float</text>
+<text x="492" y="522.1" fill="#9aa3b2" font-size="10" font-weight="400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">adj_close</text>
+<text x="800" y="522.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">float</text>
+<rect x="464" y="526.0" width="342" height="15" fill="#1b1f28"/>
+<text x="492" y="537.1" fill="#9aa3b2" font-size="10" font-weight="400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">volume</text>
+<text x="800" y="537.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">bigint</text>
+<text x="492" y="552.1" fill="#9aa3b2" font-size="10" font-weight="400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">is_adjusted</text>
+<text x="800" y="552.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">bool</text>
+<rect x="464" y="556.0" width="342" height="15" fill="#1b1f28"/>
+<text x="492" y="567.1" fill="#9aa3b2" font-size="10" font-weight="400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">source</text>
+<text x="800" y="567.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">varchar(32)</text>
+<text x="492" y="582.1" fill="#9aa3b2" font-size="10" font-weight="400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">retrieved_at</text>
+<text x="800" y="582.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">datetime</text>
+<rect x="460" y="650" width="350" height="220" rx="8" fill="#171a21" stroke="#2a3140"/>
+<path d="M 460 660 q 0 -10 10 -10 h 4 v 220 h -4 q -10 0 -10 -10 z" fill="#4fb3a5" opacity="0.85"/>
+<text x="480" y="671" fill="#e6e8ee" font-size="13" font-weight="650" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">data_quality_reports</text>
+<circle cx="794" cy="666" r="3" fill="#57b894"/>
+<line x1="460" y1="682" x2="810" y2="682" stroke="#2a3140"/>
+<rect x="464" y="686.0" width="342" height="15" fill="#1b1f28"/>
+<text x="492" y="697.1" fill="#5b8def" font-size="10" font-weight="600" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">id</text>
+<text x="800" y="697.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">int</text>
+<text x="472" y="697.1" fill="#5b8def" font-size="8" font-weight="700" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">PK</text>
+<text x="492" y="712.1" fill="#d9a05b" font-size="10" font-weight="600" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">instrument_id</text>
+<text x="800" y="712.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">int</text>
+<text x="472" y="712.1" fill="#d9a05b" font-size="8" font-weight="700" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">FK</text>
+<rect x="464" y="716.0" width="342" height="15" fill="#1b1f28"/>
+<text x="492" y="727.1" fill="#9aa3b2" font-size="10" font-weight="400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">period</text>
+<text x="800" y="727.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">enum</text>
+<text x="492" y="742.1" fill="#9aa3b2" font-size="10" font-weight="400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">provider</text>
+<text x="800" y="742.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">varchar(32)</text>
+<rect x="464" y="746.0" width="342" height="15" fill="#1b1f28"/>
+<text x="492" y="757.1" fill="#9aa3b2" font-size="10" font-weight="400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">status</text>
+<text x="800" y="757.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">enum</text>
+<text x="492" y="772.1" fill="#9aa3b2" font-size="10" font-weight="400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">rows_fetched / stored</text>
+<text x="800" y="772.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">int</text>
+<rect x="464" y="776.0" width="342" height="15" fill="#1b1f28"/>
+<text x="492" y="787.1" fill="#9aa3b2" font-size="10" font-weight="400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">rows_dropped / quarantined</text>
+<text x="800" y="787.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">int</text>
+<text x="492" y="802.1" fill="#9aa3b2" font-size="10" font-weight="400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">duplicates_removed</text>
+<text x="800" y="802.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">int</text>
+<rect x="464" y="806.0" width="342" height="15" fill="#1b1f28"/>
+<text x="492" y="817.1" fill="#9aa3b2" font-size="10" font-weight="400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">window_start</text>
+<text x="800" y="817.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">date</text>
+<text x="492" y="832.1" fill="#9aa3b2" font-size="10" font-weight="400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">window_end</text>
+<text x="800" y="832.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">date</text>
+<rect x="464" y="836.0" width="342" height="15" fill="#1b1f28"/>
+<text x="492" y="847.1" fill="#9aa3b2" font-size="10" font-weight="400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">findings</text>
+<text x="800" y="847.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">json</text>
+<text x="492" y="862.1" fill="#9aa3b2" font-size="10" font-weight="400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">created_at</text>
+<text x="800" y="862.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">datetime</text>
+<rect x="460" y="910" width="350" height="190" rx="8" fill="#171a21" stroke="#2a3140" stroke-dasharray="4 4"/>
+<path d="M 460 920 q 0 -10 10 -10 h 4 v 190 h -4 q -10 0 -10 -10 z" fill="#a78bfa" opacity="0.85"/>
+<text x="480" y="931" fill="#e6e8ee" font-size="13" font-weight="650" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">research_tasks</text>
+<text x="798" y="930" fill="#9aa3b2" font-size="9" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">M2-M4</text>
+<line x1="460" y1="942" x2="810" y2="942" stroke="#2a3140"/>
+<rect x="464" y="946.0" width="342" height="15" fill="#1b1f28"/>
+<text x="492" y="957.1" fill="#5b8def" font-size="10" font-weight="600" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">id</text>
+<text x="800" y="957.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">int</text>
+<text x="472" y="957.1" fill="#5b8def" font-size="8" font-weight="700" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">PK</text>
+<text x="492" y="972.1" fill="#d9a05b" font-size="10" font-weight="600" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">user_id</text>
+<text x="800" y="972.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">int</text>
+<text x="472" y="972.1" fill="#d9a05b" font-size="8" font-weight="700" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">FK</text>
+<rect x="464" y="976.0" width="342" height="15" fill="#1b1f28"/>
+<text x="492" y="987.1" fill="#d9a05b" font-size="10" font-weight="600" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">instrument_id</text>
+<text x="800" y="987.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">int</text>
+<text x="472" y="987.1" fill="#d9a05b" font-size="8" font-weight="700" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">FK</text>
+<text x="492" y="1002.1" fill="#9aa3b2" font-size="10" font-weight="400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">ticker</text>
+<text x="800" y="1002.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">varchar(32)</text>
+<rect x="464" y="1006.0" width="342" height="15" fill="#1b1f28"/>
+<text x="492" y="1017.1" fill="#9aa3b2" font-size="10" font-weight="400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">market</text>
+<text x="800" y="1017.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">enum</text>
+<text x="492" y="1032.1" fill="#9aa3b2" font-size="10" font-weight="400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">requested_period</text>
+<text x="800" y="1032.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">enum</text>
+<rect x="464" y="1036.0" width="342" height="15" fill="#1b1f28"/>
+<text x="492" y="1047.1" fill="#9aa3b2" font-size="10" font-weight="400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">status</text>
+<text x="800" y="1047.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">enum</text>
+<text x="492" y="1062.1" fill="#9aa3b2" font-size="10" font-weight="400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">error_message</text>
+<text x="800" y="1062.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">text</text>
+<rect x="464" y="1066.0" width="342" height="15" fill="#1b1f28"/>
+<text x="492" y="1077.1" fill="#9aa3b2" font-size="10" font-weight="400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">created_at</text>
+<text x="800" y="1077.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">datetime</text>
+<text x="492" y="1092.1" fill="#9aa3b2" font-size="10" font-weight="400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">completed_at</text>
+<text x="800" y="1092.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">datetime</text>
+<rect x="880" y="150" width="340" height="145" rx="8" fill="#171a21" stroke="#2a3140" stroke-dasharray="4 4"/>
+<path d="M 880 160 q 0 -10 10 -10 h 4 v 145 h -4 q -10 0 -10 -10 z" fill="#a78bfa" opacity="0.85"/>
+<text x="900" y="171" fill="#e6e8ee" font-size="13" font-weight="650" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">agent_results</text>
+<text x="1208" y="170" fill="#9aa3b2" font-size="9" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">M2-M4</text>
+<line x1="880" y1="182" x2="1220" y2="182" stroke="#2a3140"/>
+<rect x="884" y="186.0" width="332" height="15" fill="#1b1f28"/>
+<text x="912" y="197.1" fill="#5b8def" font-size="10" font-weight="600" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">id</text>
+<text x="1210" y="197.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">int</text>
+<text x="892" y="197.1" fill="#5b8def" font-size="8" font-weight="700" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">PK</text>
+<text x="912" y="212.1" fill="#d9a05b" font-size="10" font-weight="600" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">task_id</text>
+<text x="1210" y="212.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">int</text>
+<text x="892" y="212.1" fill="#d9a05b" font-size="8" font-weight="700" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">FK</text>
+<rect x="884" y="216.0" width="332" height="15" fill="#1b1f28"/>
+<text x="912" y="227.1" fill="#9aa3b2" font-size="10" font-weight="400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">agent_name</text>
+<text x="1210" y="227.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">varchar(32)</text>
+<text x="912" y="242.1" fill="#9aa3b2" font-size="10" font-weight="400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">status</text>
+<text x="1210" y="242.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">enum</text>
+<rect x="884" y="246.0" width="332" height="15" fill="#1b1f28"/>
+<text x="912" y="257.1" fill="#9aa3b2" font-size="10" font-weight="400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">output_json</text>
+<text x="1210" y="257.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">json</text>
+<text x="912" y="272.1" fill="#9aa3b2" font-size="10" font-weight="400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">error_message</text>
+<text x="1210" y="272.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">text</text>
+<rect x="884" y="276.0" width="332" height="15" fill="#1b1f28"/>
+<text x="912" y="287.1" fill="#9aa3b2" font-size="10" font-weight="400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">created_at</text>
+<text x="1210" y="287.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">datetime</text>
+<rect x="880" y="350" width="340" height="160" rx="8" fill="#171a21" stroke="#2a3140" stroke-dasharray="4 4"/>
+<path d="M 880 360 q 0 -10 10 -10 h 4 v 160 h -4 q -10 0 -10 -10 z" fill="#a78bfa" opacity="0.85"/>
+<text x="900" y="371" fill="#e6e8ee" font-size="13" font-weight="650" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">source_documents</text>
+<text x="1208" y="370" fill="#9aa3b2" font-size="9" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">M2-M4</text>
+<line x1="880" y1="382" x2="1220" y2="382" stroke="#2a3140"/>
+<rect x="884" y="386.0" width="332" height="15" fill="#1b1f28"/>
+<text x="912" y="397.1" fill="#5b8def" font-size="10" font-weight="600" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">id</text>
+<text x="1210" y="397.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">int</text>
+<text x="892" y="397.1" fill="#5b8def" font-size="8" font-weight="700" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">PK</text>
+<text x="912" y="412.1" fill="#d9a05b" font-size="10" font-weight="600" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">task_id</text>
+<text x="1210" y="412.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">int</text>
+<text x="892" y="412.1" fill="#d9a05b" font-size="8" font-weight="700" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">FK</text>
+<rect x="884" y="416.0" width="332" height="15" fill="#1b1f28"/>
+<text x="912" y="427.1" fill="#9aa3b2" font-size="10" font-weight="400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">source_type</text>
+<text x="1210" y="427.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">enum</text>
+<text x="912" y="442.1" fill="#9aa3b2" font-size="10" font-weight="400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">title</text>
+<text x="1210" y="442.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">varchar(500)</text>
+<rect x="884" y="446.0" width="332" height="15" fill="#1b1f28"/>
+<text x="912" y="457.1" fill="#9aa3b2" font-size="10" font-weight="400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">source_url</text>
+<text x="1210" y="457.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">varchar(1000)</text>
+<text x="912" y="472.1" fill="#9aa3b2" font-size="10" font-weight="400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">published_at</text>
+<text x="1210" y="472.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">datetime</text>
+<rect x="884" y="476.0" width="332" height="15" fill="#1b1f28"/>
+<text x="912" y="487.1" fill="#9aa3b2" font-size="10" font-weight="400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">retrieved_at</text>
+<text x="1210" y="487.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">datetime</text>
+<text x="912" y="502.1" fill="#9aa3b2" font-size="10" font-weight="400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">content_hash</text>
+<text x="1210" y="502.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">sha256</text>
+<rect x="880" y="565" width="340" height="130" rx="8" fill="#171a21" stroke="#2a3140" stroke-dasharray="4 4"/>
+<path d="M 880 575 q 0 -10 10 -10 h 4 v 130 h -4 q -10 0 -10 -10 z" fill="#a78bfa" opacity="0.85"/>
+<text x="900" y="586" fill="#e6e8ee" font-size="13" font-weight="650" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">research_reports</text>
+<text x="1208" y="585" fill="#9aa3b2" font-size="9" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">M2-M4</text>
+<line x1="880" y1="597" x2="1220" y2="597" stroke="#2a3140"/>
+<rect x="884" y="601.0" width="332" height="15" fill="#1b1f28"/>
+<text x="912" y="612.1" fill="#5b8def" font-size="10" font-weight="600" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">id</text>
+<text x="1210" y="612.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">int</text>
+<text x="892" y="612.1" fill="#5b8def" font-size="8" font-weight="700" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">PK</text>
+<text x="912" y="627.1" fill="#d9a05b" font-size="10" font-weight="600" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">task_id</text>
+<text x="1210" y="627.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">int, unique</text>
+<text x="892" y="627.1" fill="#d9a05b" font-size="8" font-weight="700" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">FK</text>
+<rect x="884" y="631.0" width="332" height="15" fill="#1b1f28"/>
+<text x="912" y="642.1" fill="#9aa3b2" font-size="10" font-weight="400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">report_content</text>
+<text x="1210" y="642.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">text</text>
+<text x="912" y="657.1" fill="#9aa3b2" font-size="10" font-weight="400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">summary</text>
+<text x="1210" y="657.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">text</text>
+<rect x="884" y="661.0" width="332" height="15" fill="#1b1f28"/>
+<text x="912" y="672.1" fill="#9aa3b2" font-size="10" font-weight="400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">limitations</text>
+<text x="1210" y="672.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">text</text>
+<text x="912" y="687.1" fill="#9aa3b2" font-size="10" font-weight="400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">created_at</text>
+<text x="1210" y="687.1" fill="#6f7887" font-size="8.5" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">datetime</text>
+<rect x="880" y="760" width="340" height="196" rx="8" fill="#171a21" stroke="#2a3140"/>
+<text x="898" y="784" fill="#e6e8ee" font-size="11.5" font-weight="650" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">Legend</text>
+<text x="898" y="808" fill="#5b8def" font-size="9" font-weight="700" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">PK</text>
+<text x="926" y="808" fill="#9aa3b2" font-size="10" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">primary key</text>
+<text x="898" y="827" fill="#d9a05b" font-size="9" font-weight="700" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">FK</text>
+<text x="926" y="827" fill="#9aa3b2" font-size="10" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">foreign key</text>
+<text x="898" y="846" fill="#57b894" font-size="9" font-weight="700" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">UK</text>
+<text x="926" y="846" fill="#9aa3b2" font-size="10" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">unique constraint</text>
+<text x="898" y="865" fill="#57b894" font-size="9" font-weight="400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">●</text>
+<text x="926" y="865" fill="#9aa3b2" font-size="10" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">live in Milestone 1</text>
+<text x="898" y="884" fill="#9aa3b2" font-size="9" font-weight="400" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">- -</text>
+<text x="926" y="884" fill="#9aa3b2" font-size="10" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">table exists, populated in M2-M4</text>
+<text x="898" y="918" fill="#9aa3b2" font-size="10" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">Domains</text>
+<rect x="898" y="928" width="8" height="8" rx="2" fill="#5b8def"/>
+<text x="911" y="936" fill="#9aa3b2" font-size="9" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">identity</text>
+<rect x="978" y="928" width="8" height="8" rx="2" fill="#4fb3a5"/>
+<text x="991" y="936" fill="#9aa3b2" font-size="9" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">market data</text>
+<rect x="1058" y="928" width="8" height="8" rx="2" fill="#a78bfa"/>
+<text x="1071" y="936" fill="#9aa3b2" font-size="9" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">research</text>
+<rect x="1138" y="928" width="8" height="8" rx="2" fill="#8b93a3"/>
+<text x="1151" y="936" fill="#9aa3b2" font-size="9" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">bookmarks</text>
+<text x="32" y="1142" fill="#5c6573" font-size="9.5" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">Generated from backend/app/models.py · full DDL and rationale in docs/schema.md</text>
+</svg>

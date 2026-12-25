@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: ephemeral
+          POSTGRES_DB: research_e2e
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d research_e2e"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: latest
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - run: cd backend && uv sync --frozen
+      - run: cd frontend && npm ci
+      - run: make db
+      - run: cd backend && uv run alembic check
+      - run: make check
+      - name: Chromium workflow on PostgreSQL
+        working-directory: frontend
+        env:
+          E2E_DATABASE_URL: postgresql+psycopg://postgres:ephemeral@127.0.0.1:5432/research_e2e
+        run: |
+          npx playwright install --with-deps chromium
+          npm run e2e
+          cd ../backend
+          DATABASE_URL="$E2E_DATABASE_URL" uv run alembic check
+
+  compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start the production stack with isolated test credentials
+        run: |
+          for name in JWT_SECRET POSTGRES_PASSWORD APP_DB_PASSWORD; do
+            echo "$name=$(openssl rand -hex 32)" >> .env
+          done
+          echo "SITE_HOST=localhost" >> .env
+          echo "MARKET_DATA_URL=https://gateway.invalid" >> .env
+          echo "MARKET_DATA_TOKEN=ci-health-only" >> .env
+          docker compose config --quiet
+          docker compose up --scale catalog=0 --build --wait --wait-timeout 180
+      - name: Verify local TLS, dashboard routing and API readiness
+        run: |
+          docker compose exec -T api alembic check
+          docker compose cp web:/data/caddy/pki/authorities/local/root.crt /tmp/localhost.crt
+          curl --cacert /tmp/localhost.crt -fsS https://localhost/reports/1 | grep 'id="root"'
+          curl --cacert /tmp/localhost.crt -fsS https://localhost/api/health | jq -e '.database == "ok"'
+      - if: failure()
+        run: docker compose logs --tail 100
+      - if: always()
+        run: docker compose down --volumes

@@ -1,0 +1,110 @@
+x-live-environment: &live-environment
+  ENVIRONMENT: production
+  DATABASE_URL: postgresql+psycopg://research@db:5432/stock_research
+  PGPASSWORD: ${APP_DB_PASSWORD:?Set APP_DB_PASSWORD}
+  JWT_SECRET: ${JWT_SECRET:?Generate a unique signing secret}
+  CORS_ORIGINS: https://${SITE_HOST:?Set SITE_HOST to your DNS hostname}
+  COOKIE_SECURE: "true"
+  MARKET_DATA_URL: ${MARKET_DATA_URL:?Set the licensed adapter HTTPS base URL}
+  MARKET_DATA_TOKEN: ${MARKET_DATA_TOKEN:?Set the server-only market data token}
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: stock_research
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Generate a database administrator password}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Generate a separate database password for the API}
+    volumes:
+      - postgres17:/var/lib/postgresql/data
+      - ./deploy/init-db.sql:/docker-entrypoint-initdb.d/01-research.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "stock_research"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    networks: [database]
+
+  api:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      <<: *live-environment
+      PRICE_CACHE_TTL_MINUTES: ${PRICE_CACHE_TTL_MINUTES:-15}
+      RESEARCH_WORKERS: ${RESEARCH_WORKERS:-2}
+      RESEARCH_QUEUE_LIMIT: ${RESEARCH_QUEUE_LIMIT:-100}
+      RESEARCH_USER_LIMIT: ${RESEARCH_USER_LIMIT:-2}
+      REPORTS_PER_HOUR: ${REPORTS_PER_HOUR:-12}
+      BRIEFS_PER_MINUTE: ${BRIEFS_PER_MINUTE:-6}
+      MARKET_REQUESTS_PER_MINUTE: ${MARKET_REQUESTS_PER_MINUTE:-60}
+      REGISTRATIONS_PER_HOUR: ${REGISTRATIONS_PER_HOUR:-10}
+      LOGIN_REQUESTS_PER_MINUTE: ${LOGIN_REQUESTS_PER_MINUTE:-30}
+      LOGIN_RATE_LIMIT_ATTEMPTS: ${LOGIN_RATE_LIMIT_ATTEMPTS:-5}
+      LOGIN_RATE_LIMIT_WINDOW_MINUTES: ${LOGIN_RATE_LIMIT_WINDOW_MINUTES:-15}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      REPORT_MODEL: ${REPORT_MODEL:-gemini-flash-lite-latest}
+      REPORT_INPUT_USD_PER_MILLION:
+      REPORT_OUTPUT_USD_PER_MILLION:
+      RESEARCH_MAX_ATTEMPTS: ${RESEARCH_MAX_ATTEMPTS:-3}
+    depends_on:
+      db:
+        condition: service_healthy
+    command:
+      - sh
+      - -ec
+      - |
+        alembic upgrade head
+        exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --forwarded-allow-ips='*'
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=4).close()"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
+    networks: [database, default]
+
+  catalog:
+    build: ./backend
+    restart: unless-stopped
+    init: true
+    environment: *live-environment
+    depends_on:
+      api:
+        condition: service_healthy
+    command:
+      - sh
+      - -ec
+      - |
+        while true; do
+          if python -m app.cli seed; then
+            sleep 86400
+          else
+            echo "Catalog sync failed. Retrying in 15 minutes." >&2
+            sleep 900
+          fi
+        done
+    networks: [database, feed]
+
+  web:
+    build: ./frontend
+    restart: unless-stopped
+    environment:
+      SITE_HOST: ${SITE_HOST:?Set SITE_HOST}
+    ports:
+      - "80:80"
+      - "443:443"
+    depends_on:
+      api:
+        condition: service_healthy
+    volumes:
+      - certificates:/data
+
+networks:
+  feed: {}
+  database:
+    internal: true
+
+volumes:
+  postgres17:
+  certificates:
