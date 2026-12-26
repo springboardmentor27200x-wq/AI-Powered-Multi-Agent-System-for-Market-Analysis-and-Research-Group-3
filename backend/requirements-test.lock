@@ -1,0 +1,11 @@
+# EquityLens Phase 6B Reproducible Linux (linux/amd64, Python 3.13.18) Test-Only Lockfile
+# Install alongside runtime lockfile: pip install --no-cache-dir --require-hashes -r backend/requirements.lock -r backend/requirements-test.lock
+
+iniconfig==2.3.1 \
+    --hash=sha256:9121e2c1fdb355232495be3194c8dfe87ccc2d5dee45947b78e68f499790d7a7  # iniconfig-2.3.1-py3-none-any.whl
+pluggy==1.7.0 \
+    --hash=sha256:7dd7b0d8832ba3cb632c306926ded123429211b83641b35dc5c41ad2d34f9bec  # pluggy-1.7.0-py3-none-any.whl
+Pygments==2.21.1 \
+    --hash=sha256:25abec17e464ad42ce80606a0f2f9d9097c59868e168ec41f28620c1d74f15e6  # pygments-2.21.1-py3-none-any.whl
+pytest==9.2.0 \
+    --hash=sha256:07acdcf88ec174f907dc01af70bf52d49b014bbab03faeeade31c96b18c2e588  # pytest-9.2.0-py3-none-any.whl
