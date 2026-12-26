@@ -1,0 +1,89 @@
+name: equitylens_phase6a
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-equitylens_docker_db}
+      POSTGRES_USER: ${POSTGRES_USER:-db_bootstrap}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env.docker}
+      EQUITYLENS_MIGRATOR_PASSWORD: ${EQUITYLENS_MIGRATOR_PASSWORD:?Set EQUITYLENS_MIGRATOR_PASSWORD in .env.docker}
+      EQUITYLENS_APP_PASSWORD: ${EQUITYLENS_APP_PASSWORD:?Set EQUITYLENS_APP_PASSWORD in .env.docker}
+    volumes:
+      - equitylens_phase6a_pgdata:/var/lib/postgresql/data
+      - ./docker/postgres-init:/docker-entrypoint-initdb.d:ro
+    # Intentionally no host ports exposed: reachable only on Compose internal network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-db_bootstrap} -d ${POSTGRES_DB:-equitylens_docker_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    mem_limit: 384m
+    cpus: 1.0
+
+  migrate:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: backend
+    profiles: ["migrate"]
+    restart: "no"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg2://equitylens_migrator:${EQUITYLENS_MIGRATOR_PASSWORD:?Set EQUITYLENS_MIGRATOR_PASSWORD in .env.docker}@postgres:5432/${POSTGRES_DB:-equitylens_docker_db}
+      TESTING: "false"
+    command: ["python", "/app/docker/migrate_and_verify.py"]
+    mem_limit: 512m
+    cpus: 1.0
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg2://equitylens_app:${EQUITYLENS_APP_PASSWORD:?Set EQUITYLENS_APP_PASSWORD in .env.docker}@postgres:5432/${POSTGRES_DB:-equitylens_docker_db}
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      DEBUG: ${DEBUG:-false}
+      TESTING: "false"
+      FRONTEND_BASE_URL: ${FRONTEND_BASE_URL:-http://localhost:8080}
+      CORS_ORIGINS: ${CORS_ORIGINS:-["http://localhost:8080","http://127.0.0.1:8080"]}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      COOKIE_SAMESITE: ${COOKIE_SAMESITE:-lax}
+      GEMINI_ENABLED: ${GEMINI_ENABLED:-false}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      MARKET_DATA_PROVIDER_ENABLED: ${MARKET_DATA_PROVIDER_ENABLED:-false}
+      NEWS_PROVIDER_ENABLED: ${NEWS_PROVIDER_ENABLED:-false}
+      DOCUMENT_SCRAPER_ENABLED: ${DOCUMENT_SCRAPER_ENABLED:-false}
+      SCHEDULER_ENABLED: ${SCHEDULER_ENABLED:-false}
+      EMAIL_DELIVERY_MODE: ${EMAIL_DELIVERY_MODE:-disabled}
+      PUBLIC_REGISTRATION_ENABLED: ${PUBLIC_REGISTRATION_ENABLED:-true}
+      UVICORN_WORKERS: "1"
+    stop_grace_period: 15s
+    mem_limit: 768m
+    cpus: 2.0
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8080:8080"
+    mem_limit: 128m
+    cpus: 0.5
+
+volumes:
+  equitylens_phase6a_pgdata:

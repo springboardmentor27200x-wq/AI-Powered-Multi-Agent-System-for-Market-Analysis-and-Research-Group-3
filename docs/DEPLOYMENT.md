@@ -1,7 +1,7 @@
 # EquityLens — Deployment, Portability & Operations Guide
 
 **Release Candidate:** `equitylens-v1.0.0-rc1`  
-**Pending Status Notice:** **Dockerfiles, container images, CI/CD pipelines, and cloud infrastructure are NOT provisioned yet.** This guide documents verified local single-worker deployment plus verified prerequisites for future container/cloud setup.
+**Deployment Status Notice:** Local host single-worker operation and local Docker Compose containerization ([DOCKER.md](DOCKER.md)) are implemented and verified with offline/provider-disabled checks. **Azure cloud provisioning, remote container registries, production HTTPS/TLS termination, and CI/CD pipelines remain pending (`Phase 6B+`).**
 
 ---
 
@@ -54,8 +54,8 @@ cd frontend && npm run build
 
 ## 3. Future Containerization & Cloud Readiness Checklist (`PENDING`)
 
-1. **Docker & Linux Font Support (`fonts-dejavu-core`):**
-   - Backend PDF export (`backend/app/services/orchestration/pdf_export.py`) checks Windows fonts first, then `/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf`, else falls back to `Helvetica` (`INR ` substitution). Future Linux Docker images **must** install `fonts-dejavu-core` for crisp `₹` currency rendering.
+1. **Docker & Linux Font Support (`fonts-dejavu-core` — Locally Verified in [DOCKER.md](DOCKER.md)):**
+   - Root multi-stage `Dockerfile` + `compose.yaml` install `fonts-dejavu-core` (`/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf`), run non-root (`appuser` / `nginx`) with `--workers 1` and separate `equitylens_migrator` vs `equitylens_app` roles, and verified Unicode `₹` rendering in Linux PDF exports under provider-disabled local testing. Azure cloud container deployment and live-provider cloud benchmarking remain pending.
 2. **Reverse Proxy & HTTPS (`NOT VERIFIED`):**
    - Serve built `frontend/dist/` via Nginx/Caddy/CDN forwarding `/api/*` identically to FastAPI (`/api/v1`) on the same origin, with TLS termination, HSTS, `ENVIRONMENT=production`, `DEBUG=false`, `COOKIE_SECURE=true`, and HTTPS `FRONTEND_BASE_URL` / `CORS_ORIGINS`.
 3. **External SMTP Relay (`NOT VERIFIED`):**

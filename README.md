@@ -124,6 +124,8 @@ npm.cmd run dev
 ```
 Open `http://localhost:5173` in a browser (Swagger docs available at `http://127.0.0.1:8000/docs` while `DEBUG=true`).
 
+For local Docker Compose setup (isolated PostgreSQL container, explicit `equitylens_migrator` migration step, and same-origin Nginx reverse proxy on `http://127.0.0.1:8080`), see [Docker Containerization Guide](docs/DOCKER.md). Cloud/Azure deployment, TLS termination, and CI/CD remain pending.
+
 ### 5.4 Running Automated Verification Suites
 ```powershell
 # Export explicit restricted test database credentials (never point at operational stock_analyst or superuser)
@@ -152,6 +154,7 @@ npm.cmd run build
 - [Evaluation, Tests & KPI Reference](docs/EVALUATION.md)
 - [Security & Access Control](docs/SECURITY.md)
 - [Deployment & Portability Guide](docs/DEPLOYMENT.md)
+- [Docker Containerization Guide](docs/DOCKER.md)
 - [Release Notes (`equitylens-v1.0.0-rc1`)](docs/RELEASE_NOTES.md)
 - [Governance & Exception Summary](docs/GOVERNANCE_AND_EXCEPTIONS.md)
 

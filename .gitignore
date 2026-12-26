@@ -4,6 +4,7 @@
 *.env
 !.env.example
 !backend/.env.example
+!.env.docker.example
 backend/.env
 frontend/.env
 frontend/.env.*
