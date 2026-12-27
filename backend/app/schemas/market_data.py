@@ -58,6 +58,9 @@ class MarketDataResponse(BaseModel):
     freshness_status: str = "CURRENT_EOD"
     freshness_note: Optional[str] = None
     provider_warning: Optional[str] = None
+    source_mode: str = "STORED_PROVIDER"
+    is_synthetic_demo: bool = False
+    source_disclosure: Optional[str] = None
     summary: MarketDataSummary
     prices: List[OHLCVRecord]
     retrieved_at: Optional[datetime.datetime] = None

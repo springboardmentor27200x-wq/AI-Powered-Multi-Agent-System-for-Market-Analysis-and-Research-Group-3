@@ -375,8 +375,13 @@ export function Overview() {
                       Prev Close: {idxCard.previous_close != null ? idxCard.previous_close.toLocaleString('en-IN', { minimumFractionDigits: 2 }) : 'Unavailable'}
                       {' • '}Obs: {idxCard.observation_date || 'None'}
                     </div>
-                    <div style={{ fontSize: '10.5px', color: 'var(--color-text-muted)' }}>
-                      {idxCard.source_attribution} • Synced: {formatTs(idxCard.retrieved_at)}
+                    <div style={{ fontSize: '10.5px', color: 'var(--color-text-muted)', display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                      <span>{idxCard.source_attribution} • Synced: {formatTs(idxCard.retrieved_at)}</span>
+                      {String(idxCard.source_attribution || '').toLowerCase().includes('synthetic') && (
+                        <span style={{ fontSize: '9.5px', fontWeight: 700, padding: '1px 5px', borderRadius: '3px', backgroundColor: '#FEF3C7', color: '#92400E' }}>
+                          SYNTHETIC DEMO
+                        </span>
+                      )}
                     </div>
                     {idxCard.interpretation_hint && (
                       <div style={{ fontSize: '10.5px', color: '#92400E', lineHeight: 1.35 }}>
@@ -390,7 +395,18 @@ export function Overview() {
           )}
 
           {indicesBlock?.usage_disclosure && (
-            <div style={{ marginTop: '10px', fontSize: '11px', color: 'var(--color-text-muted)' }}>
+            <div
+              style={{
+                marginTop: '10px',
+                fontSize: '11px',
+                padding: indicesBlock?.is_synthetic_demo ? '8px 10px' : 0,
+                backgroundColor: indicesBlock?.is_synthetic_demo ? '#FFFBEB' : 'transparent',
+                border: indicesBlock?.is_synthetic_demo ? '1px solid #FDE68A' : 'none',
+                borderRadius: indicesBlock?.is_synthetic_demo ? '4px' : 0,
+                color: indicesBlock?.is_synthetic_demo ? '#92400E' : 'var(--color-text-muted)',
+              }}
+            >
+              {indicesBlock.is_synthetic_demo && <strong>Synthetic Demonstration Notice: </strong>}
               {indicesBlock.usage_disclosure}
             </div>
           )}

@@ -169,6 +169,11 @@ export function MarketData() {
               <Badge variant={selectedStock.exchange === 'NSE' ? 'primary' : 'neutral'}>
                 {selectedStock.exchange}: {selectedStock.ticker}
               </Badge>
+              {marketData?.is_synthetic_demo && (
+                <Badge variant="warning">
+                  Synthetic Demo Data
+                </Badge>
+              )}
               {selectedStock.provider_symbol && (
                 <span style={{ fontSize: '12px', color: 'var(--color-text-secondary)' }}>
                   Provider: <code>{selectedStock.provider_symbol}</code>
@@ -329,8 +334,8 @@ export function MarketData() {
         <div
           style={{
             padding: '10px 14px',
-            backgroundColor: (marketData?.incomplete_coverage || marketData?.is_stale || marketData?.provider_warning) ? '#FFFBEB' : '#F8FAFC',
-            border: `1px solid ${(marketData?.incomplete_coverage || marketData?.is_stale || marketData?.provider_warning) ? '#FDE68A' : 'var(--color-border)'}`,
+            backgroundColor: (marketData?.incomplete_coverage || marketData?.is_stale || marketData?.provider_warning || marketData?.is_synthetic_demo) ? '#FFFBEB' : '#F8FAFC',
+            border: `1px solid ${(marketData?.incomplete_coverage || marketData?.is_stale || marketData?.provider_warning || marketData?.is_synthetic_demo) ? '#FDE68A' : 'var(--color-border)'}`,
             borderRadius: 'var(--radius-xs)',
             fontSize: '12px',
             color: 'var(--color-text-secondary)',
@@ -347,6 +352,11 @@ export function MarketData() {
               {marketData?.retrieved_at && `Last synced: ${new Date(marketData.retrieved_at).toLocaleString('en-IN')}.`}
             </span>
           </div>
+          {marketData?.source_disclosure && (
+            <div style={{ paddingLeft: '22px', fontSize: '11.5px', color: '#92400E', fontWeight: 500 }}>
+              <strong>Data Provenance:</strong> {marketData.source_disclosure}
+            </div>
+          )}
           {marketData?.coverage_note && (
             <div style={{ paddingLeft: '22px', fontSize: '11.5px' }}>
               <strong>Coverage ({period.toUpperCase()}):</strong> {marketData.coverage_note}

@@ -681,6 +681,7 @@ class ResearchPersistenceService:
             "financial_metrics_sources": {
                 "metrics_row_count": len(metrics),
                 "periods": metric_periods[:16],
+                "source_names": sorted({str(m.source_name) for m in metrics if getattr(m, "source_name", None)}),
             },
             "market_price_meta": {
                 "source": getattr(latest_price, "source", None) if latest_price else "yfinance",

@@ -10,6 +10,7 @@ from backend.app.db import models
 from backend.app.schemas.market_data import MarketDataResponse, OHLCVRecord, MarketDataSummary
 from backend.app.services.market_data_collector import market_data_collector
 from backend.app.services.data_service import data_service
+from backend.app.services.provider_governance import classify_source_provenance
 
 router = APIRouter()
 
@@ -218,6 +219,22 @@ def get_market_data(
     if provider_warning and freshness["freshness_status"] == "CURRENT_EOD":
         freshness["freshness_status"] = "RECENT_TRADING_DAY"
 
+    src_prov = classify_source_provenance(
+        [p.source for p in (prices_records or all_stored_prices) if getattr(p, "source", None)],
+        provider_enabled=bool(settings.MARKET_DATA_PROVIDER_ENABLED),
+    )
+    src_disclosure: Optional[str] = None
+    if src_prov["data_mode"] == "SYNTHETIC_DEMO":
+        src_disclosure = (
+            "Synthetic Demonstration Data: Stored OHLCV prices for this security use clearly labelled "
+            "synthetic demonstration fixtures (synthetic_demo_fixture) with external provider feeds disabled; illustrative only."
+        )
+    elif src_prov["data_mode"] == "MIXED_SYNTHETIC_AND_PROVIDER":
+        src_disclosure = (
+            "Mixed Provenance Notice: Stored OHLCV history mixes synthetic demonstration fixtures and stored provider records; "
+            "inspect the Source column per session."
+        )
+
     return MarketDataResponse(
         stock_id=stock.id,
         ticker=stock.ticker,
@@ -235,6 +252,9 @@ def get_market_data(
         freshness_status=freshness["freshness_status"],
         freshness_note=freshness["freshness_note"],
         provider_warning=provider_warning,
+        source_mode=src_prov["data_mode"],
+        is_synthetic_demo=src_prov["is_synthetic_demo"],
+        source_disclosure=src_disclosure,
         summary=summary,
         prices=price_items,
         retrieved_at=latest_retrieval,

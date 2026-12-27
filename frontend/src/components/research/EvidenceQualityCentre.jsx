@@ -53,6 +53,12 @@ export function EvidenceQualityCentre({
   const fallbackNotes = Array.isArray(ev.ai_fallback_disclosures) ? ev.ai_fallback_disclosures : [];
   const limitations = Array.isArray(ev.methodological_limitations) ? ev.methodological_limitations : [];
   const sourceRefs = Array.isArray(ev.source_references) ? ev.source_references : [];
+  const isSyntheticDemo = Boolean(st.is_synthetic_demo)
+    || sourceRefs.some((s) => String(s || '').toLowerCase().includes('synthetic'))
+    || docItems.some((d) => String(d?.title || '').toLowerCase().includes('synthetic'))
+    || newsItems.some((n) => String(n?.source_name || '').toLowerCase().includes('synthetic'));
+  const syntheticDisclosure = st.synthetic_data_disclosure
+    || 'Synthetic Demonstration Data Notice: This report incorporates clearly labelled synthetic demonstration fixtures (synthetic_demo_fixture / [Synthetic Demo]) generated with external providers disabled.';
 
   const TABS = [
     { id: 'overview', label: 'Coverage & Provenance' },
@@ -103,6 +109,28 @@ export function EvidenceQualityCentre({
       </div>
 
       {/* Top Measurable Coverage Cards (Strict Real Counts & Valid Denominators Only) */}
+      {isSyntheticDemo && (
+        <div
+          style={{
+            marginBottom: '14px',
+            padding: '10px 14px',
+            backgroundColor: '#FFFBEB',
+            border: '1px solid #FDE68A',
+            borderRadius: '4px',
+            fontSize: '12px',
+            color: '#92400E',
+            display: 'flex',
+            alignItems: 'flex-start',
+            gap: '8px',
+          }}
+        >
+          <AlertTriangle size={15} style={{ flexShrink: 0, marginTop: '2px' }} />
+          <div>
+            <strong>Synthetic Demonstration Data:</strong> {syntheticDisclosure}
+          </div>
+        </div>
+      )}
+
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(215px, 1fr))', gap: '10px', marginBottom: '16px' }}>
         <div style={{ padding: '10px 12px', backgroundColor: '#F8FAFC', borderRadius: '4px', border: '1px solid var(--color-border-subtle)' }}>
           <div style={{ fontSize: '10.5px', fontWeight: 700, color: 'var(--color-text-secondary)' }}>MARKET DATA & PRICE BASIS</div>

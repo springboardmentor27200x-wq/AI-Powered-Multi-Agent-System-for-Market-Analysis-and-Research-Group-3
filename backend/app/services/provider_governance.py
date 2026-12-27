@@ -5,7 +5,7 @@ import re
 import time
 from collections import deque
 from threading import Lock
-from typing import Any, Deque, Dict, List, Optional, Tuple
+from typing import Any, Deque, Dict, Iterable, List, Optional, Tuple
 
 from backend.app.core.config import settings
 from backend.app.core.logging import logger
@@ -312,3 +312,45 @@ class GeminiQuotaManager:
 
 
 gemini_quota_manager = GeminiQuotaManager()
+
+
+def is_synthetic_source(value: Optional[str]) -> bool:
+    """Returns True when a source name, publisher, or document title denotes synthetic demonstration data."""
+    low = str(value or "").strip().lower()
+    return "synthetic" in low
+
+
+def classify_source_provenance(
+    observed_sources: Iterable[Optional[str]],
+    *,
+    provider_enabled: bool = True,
+) -> Dict[str, Any]:
+    """
+    Classifies a collection of stored data source labels into deterministic provenance metadata
+    without misattributing synthetic demonstration fixtures to live upstream providers.
+    """
+    cleaned = sorted({str(s).strip() for s in observed_sources if str(s or "").strip()})
+    synthetic_sources = [s for s in cleaned if is_synthetic_source(s)]
+    provider_sources = [s for s in cleaned if not is_synthetic_source(s)]
+
+    has_synthetic = bool(synthetic_sources)
+    has_provider = bool(provider_sources)
+
+    if has_synthetic and has_provider:
+        data_mode = "MIXED_SYNTHETIC_AND_PROVIDER"
+    elif has_synthetic:
+        data_mode = "SYNTHETIC_DEMO"
+    elif has_provider:
+        data_mode = "STORED_PROVIDER"
+    elif not provider_enabled:
+        data_mode = "NO_DATA_PROVIDER_DISABLED"
+    else:
+        data_mode = "NO_DATA"
+
+    return {
+        "sources": cleaned,
+        "synthetic_sources": synthetic_sources,
+        "provider_sources": provider_sources,
+        "is_synthetic_demo": has_synthetic,
+        "data_mode": data_mode,
+    }

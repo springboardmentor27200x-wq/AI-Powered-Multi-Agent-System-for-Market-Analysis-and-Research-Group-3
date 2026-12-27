@@ -11,6 +11,7 @@ from backend.app.services.agents.news_agent import news_sentiment_agent
 from backend.app.services.agents.risk_agent import risk_agent
 from backend.app.services.agents.technical_agent import technical_agent
 from backend.app.services.market_data_collector import market_data_collector
+from backend.app.services.provider_governance import classify_source_provenance
 from backend.app.services.research_persistence_service import (
     METHODOLOGY_VERSIONS,
     slice_prices_for_period,
@@ -387,6 +388,18 @@ def build_company_comparison(
             "code": "REPORTING_PERIOD_OFFSET",
             "severity": "INFO",
             "message": f"Financial reporting periods differ ({st_a.ticker}: {rep_a} vs {st_b.ticker}: {rep_b}).",
+        })
+
+    cmp_sources = [getattr(p, "source", None) for p in [*prices_a[-5:], *prices_b[-5:], *prices_bench[-5:]]]
+    cmp_prov = classify_source_provenance(cmp_sources)
+    if cmp_prov["is_synthetic_demo"]:
+        disclosures.append({
+            "code": "SYNTHETIC_DEMO_DATA",
+            "severity": "WARNING",
+            "message": (
+                "Synthetic Demonstration Data: Compared equity and benchmark series incorporate clearly labelled "
+                "synthetic demonstration fixtures (synthetic_demo_fixture) with external provider feeds disabled; illustrative only."
+            ),
         })
 
     compatibility_matrix = {

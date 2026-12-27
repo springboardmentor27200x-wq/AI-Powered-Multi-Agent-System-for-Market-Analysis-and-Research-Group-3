@@ -16,12 +16,24 @@ from backend.app.core.logging import logger
 from backend.app.db import models
 from backend.app.services.data_service import data_service
 from backend.app.services.market_data_collector import market_data_collector
+from backend.app.services.provider_governance import classify_source_provenance, is_synthetic_source
 
 IST_ZONE = ZoneInfo("Asia/Kolkata")
 
 PROVIDER_USAGE_DISCLOSURE = (
     "Market indices and EOD equities are sourced from public yfinance feeds strictly for research prototype demonstration "
     "(non-commercial, unredistributable, end-of-day / delayed; never real-time exchange feeds)."
+)
+SYNTHETIC_DEMO_USAGE_DISCLOSURE = (
+    "Synthetic Demonstration Mode: Stored market indices and EOD equities are clearly labelled synthetic demonstration fixtures "
+    "(synthetic_demo_fixture) with external yfinance feeds disabled; illustrative demonstration values only, never real-time exchange quotes."
+)
+MIXED_PROVENANCE_USAGE_DISCLOSURE = (
+    "Mixed Provenance Notice: Stored market observations include both synthetic demonstration fixtures (synthetic_demo_fixture) "
+    "and public yfinance EOD records (inspect individual source attributions); never real-time exchange quotes."
+)
+DISABLED_NO_DATA_DISCLOSURE = (
+    "External market data feeds (yfinance) are disabled by configuration and no market index observations are currently stored."
 )
 
 SUPPORTED_INDICES: List[Dict[str, str]] = [
@@ -259,6 +271,7 @@ def get_indices_snapshot(
     idx_rows = ensure_index_instruments(db)
     cards: List[Dict[str, Any]] = []
     provider_warnings: List[str] = []
+    observed_sources: List[str] = []
 
     for spec in SUPPORTED_INDICES:
         sym = spec["symbol"]
@@ -312,6 +325,8 @@ def get_indices_snapshot(
             continue
 
         latest = recent_bars[0]
+        if latest.source:
+            observed_sources.append(str(latest.source))
         prev = recent_bars[1] if len(recent_bars) > 1 else None
         latest_val = round(float(latest.close), 2)
         prev_val = round(float(prev.close), 2) if prev else None
@@ -356,11 +371,26 @@ def get_indices_snapshot(
             "interpretation_hint": interp_hint,
         })
 
+    prov = classify_source_provenance(
+        observed_sources,
+        provider_enabled=bool(settings.MARKET_DATA_PROVIDER_ENABLED),
+    )
+    if prov["data_mode"] == "SYNTHETIC_DEMO":
+        usage_disclosure = SYNTHETIC_DEMO_USAGE_DISCLOSURE
+    elif prov["data_mode"] == "MIXED_SYNTHETIC_AND_PROVIDER":
+        usage_disclosure = MIXED_PROVENANCE_USAGE_DISCLOSURE
+    elif prov["data_mode"] == "NO_DATA_PROVIDER_DISABLED":
+        usage_disclosure = DISABLED_NO_DATA_DISCLOSURE
+    else:
+        usage_disclosure = PROVIDER_USAGE_DISCLOSURE
+
     return {
         "indices": cards,
         "provider_enabled": bool(settings.MARKET_DATA_PROVIDER_ENABLED),
         "provider_warnings": provider_warnings,
-        "usage_disclosure": PROVIDER_USAGE_DISCLOSURE,
+        "data_mode": prov["data_mode"],
+        "is_synthetic_demo": prov["is_synthetic_demo"],
+        "usage_disclosure": usage_disclosure,
     }
 
 
@@ -405,7 +435,12 @@ def get_index_trend(
             "available_end_date": None,
             "incomplete_coverage": True,
             "coverage_note": "No validated historical observations stored for this index.",
-            "source_attribution": f"yfinance ({st.provider_symbol})",
+            "source_attribution": (
+                f"yfinance ({st.provider_symbol})"
+                if settings.MARKET_DATA_PROVIDER_ENABLED
+                else f"No stored observations ({st.provider_symbol}; provider disabled)"
+            ),
+            "is_synthetic_demo": False,
             "last_updated_at": None,
             "provider_warning": warn,
         }
@@ -453,6 +488,7 @@ def get_index_trend(
         "incomplete_coverage": incomplete,
         "coverage_note": cov_note,
         "source_attribution": f"{', '.join(src_set)} ({st.provider_symbol})",
+        "is_synthetic_demo": any(is_synthetic_source(s) for s in src_set),
         "last_updated_at": latest_ret,
         "provider_warning": warn,
     }

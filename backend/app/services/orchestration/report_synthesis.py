@@ -7,6 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from backend.app.schemas.agents import sanitize_untrusted_text, wrap_untrusted_evidence
 from backend.app.services.gemini_service import gemini_service
+from backend.app.services.provider_governance import classify_source_provenance
 
 
 class GroundedStatementSchema(BaseModel):
@@ -442,8 +443,30 @@ def _build_source_transparency(
     )
     unavailable_docs = stored_docs - retrieved_docs
 
+    observed_sources: List[str] = []
+    if m_meta.get("source"):
+        observed_sources.append(str(m_meta["source"]))
+    observed_sources.extend(str(s) for s in (f_sources.get("source_names") or []) if s)
+    observed_sources.extend(str(d.get("title") or "") for d in docs_inv if d.get("title"))
+    observed_sources.extend(str(n.get("source_name") or "") for n in news_inv if n.get("source_name"))
+    for c_item in (contracts or {}).values():
+        if c_item:
+            observed_sources.extend(str(r) for r in (c_item.get("evidence_references") or []) if r)
+
+    prov_status = classify_source_provenance(observed_sources)
+    is_synthetic = prov_status["is_synthetic_demo"]
+    synthetic_disclosure = (
+        "Synthetic Demonstration Data Notice: Underlying equity prices, metrics, news headlines, and/or filings in this snapshot "
+        "contain clearly labelled synthetic demonstration fixtures (synthetic_demo_fixture / [Synthetic Demo]) with external feeds disabled."
+        if is_synthetic
+        else None
+    )
+
     return {
         "stored_source_references_count": stored_docs + len(news_inv) + (1 if m_meta.get("all_prices_count") else 0) + (1 if f_sources.get("metrics_row_count") else 0),
+        "data_provenance_mode": prov_status["data_mode"],
+        "is_synthetic_demo": is_synthetic,
+        "synthetic_data_disclosure": synthetic_disclosure,
         "documents": {
             "stored_count": stored_docs,
             "retrieved_status_count": retrieved_docs,
@@ -1036,6 +1059,9 @@ CRITICAL GROUNDING RULES:
         if st_info.get("status") in ("FAILED", "INSUFFICIENT_DATA"):
             provisional_or_missing.append(f"{ag_key}: {st_info.get('status')} ({c.get('error') or 'incomplete data coverage'})")
 
+    if source_transparency.get("is_synthetic_demo") and source_transparency.get("synthetic_data_disclosure"):
+        provisional_or_missing.insert(0, str(source_transparency["synthetic_data_disclosure"]))
+
     if substantive_doc_count == 0:
         provisional_or_missing.append(
             "Corporate filings: stored documents contain metadata/URLs only without substantively extracted PDF text."
@@ -1063,6 +1089,11 @@ CRITICAL GROUNDING RULES:
             "Consolidated multi-agent research synthesis grounded in structured financial statement metrics, historical EOD market prices, "
             "stored public document metadata, and analyzed news headlines/excerpts (full corporate PDF text extraction unavailable). "
             "Does not constitute BUY/SELL/HOLD investment advice or price target predictions."
+        )
+    if source_transparency.get("is_synthetic_demo"):
+        disclaimer_txt += (
+            " Underlying dataset includes clearly labelled synthetic demonstration fixtures "
+            "(synthetic_demo_fixture / [Synthetic Demo]) generated with external providers disabled."
         )
 
     report_model = ConsolidatedResearchReportSchema(

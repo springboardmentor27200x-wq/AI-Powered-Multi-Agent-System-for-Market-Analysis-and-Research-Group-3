@@ -31,6 +31,7 @@ from reportlab.platypus import (
 
 from backend.app.db import models
 from backend.app.services.orchestration.report_synthesis import ConsolidatedResearchReportSchema
+from backend.app.services.provider_governance import is_synthetic_source
 
 NAVY = colors.HexColor("#172B45")
 BLUE = colors.HexColor("#285B9E")
@@ -636,11 +637,37 @@ def generate_research_report_pdf(
     story.append(Paragraph("8. Sources, Transparency &amp; Methodological Disclosures", s_h2))
 
     src_trans = ev.get("source_transparency") or {}
+    refs = ev.get("source_references") or []
+    has_synthetic_evidence = bool(src_trans.get("is_synthetic_demo")) or any(
+        is_synthetic_source(r) for r in refs
+    ) or any(
+        is_synthetic_source(d.get("title")) for d in ((src_trans.get("documents") or {}).get("items") or [])
+    ) or any(
+        is_synthetic_source(n.get("source_name")) for n in ((src_trans.get("news_articles_analyzed") or {}).get("items") or [])
+    ) or is_synthetic_source((((src_trans.get("financial_data_used") or {}).get("market_prices") or {}).get("source")))
+    if has_synthetic_evidence:
+        syn_msg = src_trans.get("synthetic_data_disclosure") or (
+            "Synthetic Demonstration Data Notice: This report uses clearly labelled synthetic demonstration fixtures "
+            "(synthetic_demo_fixture / [Synthetic Demo]) with external market, news, and filing collectors disabled."
+        )
+        syn_box = Table([[Paragraph(f"<b>SYNTHETIC DEMONSTRATION DATA:</b> {_fmt_text(syn_msg)}", s_warn)]], colWidths=[usable_width])
+        syn_box.setStyle(TableStyle([
+            ("BACKGROUND", (0, 0), (-1, -1), WARN_BG),
+            ("BOX", (0, 0), (-1, -1), 0.7, WARN_FG),
+            ("TOPPADDING", (0, 0), (-1, -1), 5),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+            ("LEFTPADDING", (0, 0), (-1, -1), 7),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 7),
+        ]))
+        story.append(syn_box)
+        story.append(Spacer(1, 5))
+
     if src_trans:
         docs_st = src_trans.get("documents") or {}
         fin_st = src_trans.get("financial_data_used") or {}
         mkt_st = fin_st.get("market_prices") or {}
         news_st = src_trans.get("news_articles_analyzed") or {}
+        mkt_src_lbl = mkt_st.get("source") or "Not recorded"
         st_rows = [
             [Paragraph("Source Category", s_tbl_hdr), Paragraph("Verified Snapshot Accounting", s_tbl_hdr)],
             [
@@ -659,7 +686,7 @@ def generate_research_report_pdf(
                 Paragraph(
                     _fmt_text(
                         f"Metric rows: {fin_st.get('metrics_row_count', 0)} | EOD sessions: {mkt_st.get('sliced_prices_count', 0)} "
-                        f"({mkt_st.get('earliest_date', 'N/A')} to {mkt_st.get('latest_date', 'N/A')})"
+                        f"({mkt_st.get('earliest_date', 'N/A')} to {mkt_st.get('latest_date', 'N/A')}) | Price source: {mkt_src_lbl}"
                     ),
                     s_tbl_cell,
                 ),
@@ -691,7 +718,6 @@ def generate_research_report_pdf(
     else:
         story.append(Paragraph("<i>Source Transparency: Detailed document extraction accounting breakdown was not recorded in this legacy report version.</i>", s_muted))
 
-    refs = ev.get("source_references") or []
     if refs:
         story.append(Paragraph("Evidence References", s_h3))
         for r in refs[:12]:
