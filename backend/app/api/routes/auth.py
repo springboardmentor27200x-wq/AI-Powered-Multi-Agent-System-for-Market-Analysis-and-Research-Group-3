@@ -20,6 +20,11 @@ from backend.app.services.email_service import email_service, password_recovery_
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
+CAPACITY_REACHED_MESSAGE = (
+    "EquityLens has reached its current registration capacity. "
+    "Please contact the administrator for access. Existing users can continue to sign in."
+)
+
 
 def _set_auth_cookies(response: Response, raw_token: str, csrf_token: str) -> None:
     max_age = settings.SESSION_EXPIRE_HOURS * 3600
@@ -49,10 +54,14 @@ def _clear_auth_cookies(response: Response) -> None:
 
 
 @router.get("/access-policy", summary="Public Access & Registration Mode")
-def get_access_policy():
+def get_access_policy(db: Session = Depends(get_db)):
+    public_enabled = bool(settings.PUBLIC_REGISTRATION_ENABLED and not settings.ACADEMIC_DEMO_MODE)
+    capacity_reached = auth_service.is_registration_capacity_reached(db) if public_enabled else False
     return {
-        "public_registration_enabled": bool(settings.PUBLIC_REGISTRATION_ENABLED and not settings.ACADEMIC_DEMO_MODE),
+        "public_registration_enabled": public_enabled,
         "academic_demo_mode": bool(settings.ACADEMIC_DEMO_MODE),
+        "registration_capacity_reached": capacity_reached,
+        "registration_open": bool(public_enabled and not capacity_reached),
     }
 
 
@@ -72,6 +81,12 @@ def register(
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Self-service public registration is restricted under current demonstration governance policy. Contact an administrator.",
+        )
+
+    if auth_service.is_registration_capacity_reached(db):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=CAPACITY_REACHED_MESSAGE,
         )
 
     client_host = get_client_host(request)
@@ -107,6 +122,11 @@ def register(
         rate_limiter.record_attempt(reg_ip_key, reg_window)
     except ValueError as e:
         msg = str(e)
+        if msg == "REGISTRATION_CAPACITY_REACHED":
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=CAPACITY_REACHED_MESSAGE,
+            )
         if msg == "EMAIL_EXISTS":
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,

@@ -10,7 +10,17 @@ export function RegisterPage() {
   const { register } = useAuth();
   const navigate = useNavigate();
 
-  const [accessPolicy, setAccessPolicy] = useState({ public_registration_enabled: true, academic_demo_mode: false, checked: false });
+  const [accessPolicy, setAccessPolicy] = useState({
+    public_registration_enabled: true,
+    academic_demo_mode: false,
+    registration_capacity_reached: false,
+    registration_open: true,
+    checked: false,
+  });
+
+  const isCapacityReached = accessPolicy.checked && accessPolicy.public_registration_enabled && accessPolicy.registration_capacity_reached;
+  const isPolicyDisabled = accessPolicy.checked && !accessPolicy.public_registration_enabled;
+  const isRegistrationBlocked = isPolicyDisabled || isCapacityReached;
 
   const [formData, setFormData] = useState({
     full_name: '',
@@ -30,9 +40,13 @@ export function RegisterPage() {
     api.getAccessPolicy()
       .then((pol) => {
         if (active && pol) {
+          const publicEnabled = Boolean(pol.public_registration_enabled);
+          const capacityReached = Boolean(pol.registration_capacity_reached);
           setAccessPolicy({
-            public_registration_enabled: Boolean(pol.public_registration_enabled),
+            public_registration_enabled: publicEnabled,
             academic_demo_mode: Boolean(pol.academic_demo_mode),
+            registration_capacity_reached: capacityReached,
+            registration_open: pol.registration_open !== undefined ? Boolean(pol.registration_open) : (publicEnabled && !capacityReached),
             checked: true,
           });
         }
@@ -81,7 +95,17 @@ export function RegisterPage() {
         state: { registeredMessage: 'Account created successfully. Please sign in.' }
       });
     } catch (err) {
-      setError(err.message || 'Unable to complete registration.');
+      if (err?.status === 403 && (err.message || '').toLowerCase().includes('registration capacity')) {
+        setAccessPolicy((prev) => ({
+          ...prev,
+          registration_capacity_reached: true,
+          registration_open: false,
+          checked: true,
+        }));
+        setError(null);
+      } else {
+        setError(err.message || 'Unable to complete registration.');
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -103,7 +127,7 @@ export function RegisterPage() {
             </p>
           </div>
 
-          {!accessPolicy.public_registration_enabled && (
+          {isPolicyDisabled && (
             <div
               role="status"
               style={{
@@ -124,6 +148,38 @@ export function RegisterPage() {
               <span>
                 <strong>Restricted Demonstration Mode Active:</strong> Self-service public registration is currently disabled by administrator policy. Existing accounts may sign in normally via the <Link to="/login" style={{ color: '#285B9E', fontWeight: 700 }}>Sign In</Link> page.
               </span>
+            </div>
+          )}
+
+          {isCapacityReached && (
+            <div
+              role="status"
+              data-testid="registration-capacity-banner"
+              style={{
+                padding: '12px 14px',
+                backgroundColor: '#FFFBEB',
+                border: '1px solid #FDE68A',
+                borderRadius: '4px',
+                color: '#92400E',
+                fontSize: '12.5px',
+                display: 'flex',
+                alignItems: 'flex-start',
+                gap: '8px',
+                marginBottom: '16px',
+                lineHeight: 1.5,
+              }}
+            >
+              <Shield size={16} style={{ flexShrink: 0, marginTop: '2px' }} />
+              <div>
+                <div>
+                  EquityLens has reached its current registration capacity. Please contact the administrator for access. Existing users can continue to sign in.
+                </div>
+                <div style={{ marginTop: '8px' }}>
+                  <Link to="/login" style={{ color: '#285B9E', fontWeight: 700, textDecoration: 'none' }}>
+                    Go to Sign In &rarr;
+                  </Link>
+                </div>
+              </div>
             </div>
           )}
 
@@ -157,6 +213,7 @@ export function RegisterPage() {
                 id="reg-name"
                 type="text"
                 required
+                disabled={isRegistrationBlocked || isSubmitting}
                 value={formData.full_name}
                 onChange={handleChange('full_name')}
                 placeholder="e.g. Ananya Sharma"
@@ -172,6 +229,7 @@ export function RegisterPage() {
                 id="reg-email"
                 type="email"
                 required
+                disabled={isRegistrationBlocked || isSubmitting}
                 value={formData.email}
                 onChange={handleChange('email')}
                 placeholder="name@organization.com"
@@ -187,6 +245,7 @@ export function RegisterPage() {
                 <input
                   id="reg-org"
                   type="text"
+                  disabled={isRegistrationBlocked || isSubmitting}
                   value={formData.organization}
                   onChange={handleChange('organization')}
                   placeholder="Firm or institution"
@@ -200,6 +259,7 @@ export function RegisterPage() {
                 <input
                   id="reg-role"
                   type="text"
+                  disabled={isRegistrationBlocked || isSubmitting}
                   value={formData.professional_role}
                   onChange={handleChange('professional_role')}
                   placeholder="e.g. Equity Analyst"
@@ -219,6 +279,7 @@ export function RegisterPage() {
                   required
                   minLength={8}
                   maxLength={128}
+                  disabled={isRegistrationBlocked || isSubmitting}
                   value={formData.password}
                   onChange={handleChange('password')}
                   placeholder="At least 8 characters (passphrases welcome)"
@@ -254,6 +315,7 @@ export function RegisterPage() {
                 required
                 minLength={8}
                 maxLength={128}
+                disabled={isRegistrationBlocked || isSubmitting}
                 value={formData.confirm_password}
                 onChange={handleChange('confirm_password')}
                 placeholder="Re-enter your password"
@@ -264,6 +326,7 @@ export function RegisterPage() {
             <label style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', fontSize: '12px', color: '#64748B', cursor: 'pointer', marginTop: '4px' }}>
               <input
                 type="checkbox"
+                disabled={isRegistrationBlocked || isSubmitting}
                 checked={formData.accepted_terms}
                 onChange={handleChange('accepted_terms')}
                 style={{ marginTop: '3px' }}
@@ -277,11 +340,17 @@ export function RegisterPage() {
 
             <button
               type="submit"
-              disabled={isSubmitting || !accessPolicy.public_registration_enabled}
+              disabled={isSubmitting || isRegistrationBlocked}
               className="btn btn-primary"
               style={{ width: '100%', padding: '10px', fontSize: '14px', fontWeight: 600, marginTop: '6px' }}
             >
-              {isSubmitting ? 'Creating account...' : 'Create account'}
+              {isCapacityReached
+                ? 'Registration capacity reached'
+                : isPolicyDisabled
+                  ? 'Registration disabled'
+                  : isSubmitting
+                    ? 'Creating account...'
+                    : 'Create account'}
             </button>
           </form>
 

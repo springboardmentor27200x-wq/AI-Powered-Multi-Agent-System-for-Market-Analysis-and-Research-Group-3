@@ -8,10 +8,14 @@ from threading import Lock
 from typing import Optional, Tuple
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError, InvalidHashError
+from sqlalchemy import func, text
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from backend.app.core.config import settings
 from backend.app.core.logging import logger
 from backend.app.db import models
+
+_REGISTRATION_ADVISORY_LOCK_KEY = 72000010
 
 # Weak common passwords blocked at registration, reset, and change-password
 _COMMON_WEAK_PASSWORDS = {
@@ -145,6 +149,20 @@ class AuthService:
             db.rollback()
             logger.error(f"Failed to record login history: {type(e).__name__}")
 
+    def get_standard_user_count(self, db: Session) -> int:
+        """Returns total standard USER accounts (excluding ADMIN accounts)."""
+        return int(
+            db.query(func.count(models.User.id))
+            .filter(func.upper(models.User.role) == "USER")
+            .scalar()
+            or 0
+        )
+
+    def is_registration_capacity_reached(self, db: Session) -> bool:
+        """Returns True once standard USER accounts reach settings.MAX_REGISTERED_USERS."""
+        max_users = max(0, int(getattr(settings, "MAX_REGISTERED_USERS", 10)))
+        return self.get_standard_user_count(db) >= max_users
+
     def register_user(
         self,
         db: Session,
@@ -155,13 +173,26 @@ class AuthService:
         professional_role: Optional[str] = None
     ) -> models.User:
         normalized_email = email.strip().lower()
-        existing = db.query(models.User).filter(models.User.email == normalized_email).first()
-        if existing:
-            raise ValueError("EMAIL_EXISTS")
-
         pw_err = self.validate_password_strength(password, email=normalized_email, full_name=full_name)
         if pw_err:
             raise ValueError(f"PASSWORD_WEAK:{pw_err}")
+
+        # Serialize concurrent registrations across transactions in PostgreSQL (no table-owner lock needed)
+        if db.bind is not None and db.bind.dialect.name == "postgresql":
+            db.execute(text("SELECT pg_advisory_xact_lock(:k)"), {"k": _REGISTRATION_ADVISORY_LOCK_KEY})
+
+        existing = (
+            db.query(models.User)
+            .filter(func.lower(models.User.email) == normalized_email)
+            .first()
+        )
+        if existing:
+            db.rollback()
+            raise ValueError("EMAIL_EXISTS")
+
+        if self.is_registration_capacity_reached(db):
+            db.rollback()
+            raise ValueError("REGISTRATION_CAPACITY_REACHED")
 
         now = datetime.datetime.now(datetime.timezone.utc)
         user = models.User(
@@ -176,7 +207,11 @@ class AuthService:
             updated_at=now
         )
         db.add(user)
-        db.commit()
+        try:
+            db.commit()
+        except IntegrityError:
+            db.rollback()
+            raise ValueError("EMAIL_EXISTS")
         db.refresh(user)
         logger.info(f"Registered new user ID={user.id} role={user.role}")
         return user

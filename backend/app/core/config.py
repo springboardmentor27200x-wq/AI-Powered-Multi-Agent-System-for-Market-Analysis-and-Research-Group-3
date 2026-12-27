@@ -108,6 +108,11 @@ class Settings(BaseSettings):
         default=True,
         description="Set false to restrict self-service public registration during controlled academic demo mode",
     )
+    MAX_REGISTERED_USERS: int = Field(
+        default=10,
+        ge=0,
+        description="Maximum number of standard USER accounts allowed via self-service registration (ADMIN accounts excluded)",
+    )
     ACADEMIC_DEMO_MODE: bool = Field(
         default=False,
         description="Restrictive demo mode flag (disabled by default; never seeds hardcoded credentials)",
