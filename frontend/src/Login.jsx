@@ -11,6 +11,15 @@ export default function Login({ onLogin }) {
   const [info, setInfo] = useState('');
   const [busy, setBusy] = useState(false);
 
+  const parseError = async (res, fallback) => {
+    const data = await res.json().catch(() => null);
+    const detail = data?.detail;
+    if (Array.isArray(detail)) {
+      return detail.map((d) => d.msg.replace(/^Value error, /, '')).join('. ');
+    }
+    return detail || `${fallback} (HTTP ${res.status})`;
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
@@ -30,13 +39,8 @@ export default function Login({ onLogin }) {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ email: cleanEmail, password }),
         });
-        const resetData = await resetRes.json().catch(() => null);
         if (!resetRes.ok) {
-          const detail = resetData?.detail;
-          const msg = Array.isArray(detail)
-            ? detail.map((d) => d.msg.replace(/^Value error, /, '')).join('. ')
-            : detail || 'Could not reset password';
-          throw new Error(msg);
+          throw new Error(await parseError(resetRes, 'Could not reset password'));
         }
         setIsReset(false);
         setInfo('Password updated! Logging you in...');
@@ -59,24 +63,23 @@ export default function Login({ onLogin }) {
           setInfo('Account created successfully');
         } else if (regRes.status === 409) {
           throw new Error('This email is already registered with a different password. Click "Forgot / Reset Password?" below.');
+        } else {
+          // Exact register error yahan dikhega
+          throw new Error(await parseError(regRes, 'Registration failed'));
         }
       }
 
-      const data = await res.json().catch(() => null);
       if (!res.ok) {
-        const detail = data?.detail;
-        const msg = Array.isArray(detail)
-          ? detail.map((d) => d.msg.replace(/^Value error, /, '')).join('. ')
-          : detail || 'Incorrect email or password';
-        throw new Error(msg);
+        throw new Error(await parseError(res, 'Login failed'));
       }
 
+      const data = await res.json();
       localStorage.setItem('session', JSON.stringify(data));
       localStorage.setItem('token', data.access_token);
       localStorage.setItem('user', JSON.stringify(data.user));
       onLogin(data.user);
     } catch (err) {
-      setError(err.message || 'Unable to connect to backend server on port 8000');
+      setError(err.message || 'Unable to connect to backend server');
     } finally {
       setBusy(false);
     }
