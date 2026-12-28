@@ -10,6 +10,7 @@ from backend.app.services.agents.technical_agent import technical_agent
 from backend.app.services.agents.news_agent import news_sentiment_agent
 from backend.app.services.agents.risk_agent import risk_agent
 from backend.app.services.research_persistence_service import research_persistence_service
+from backend.app.services.provider_governance import gemini_user_scope
 from backend.app.schemas.agents import build_shared_agent_contract
 from backend.app.db import models
 
@@ -36,14 +37,15 @@ def get_fundamental_analysis(
     """Runs or retrieves the Fundamental Analysis Agent scoped to the authenticated user."""
     _ensure_equity_stock(db, stock_id)
     try:
-        return fundamental_agent.analyze(
-            db,
-            stock_id,
-            session_id=f"user-{current_user.id}",
-            force_refresh=force_refresh,
-            user_id=current_user.id,
-            analysis_period=analysis_period,
-        )
+        with gemini_user_scope(current_user):
+            return fundamental_agent.analyze(
+                db,
+                stock_id,
+                session_id=f"user-{current_user.id}",
+                force_refresh=force_refresh,
+                user_id=current_user.id,
+                analysis_period=analysis_period,
+            )
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
     except Exception as e:
@@ -66,14 +68,15 @@ def get_technical_analysis(
     """Runs or retrieves the Technical Analysis Agent scoped to the authenticated user."""
     _ensure_equity_stock(db, stock_id)
     try:
-        return technical_agent.analyze(
-            db,
-            stock_id,
-            session_id=f"user-{current_user.id}",
-            force_refresh=force_refresh,
-            user_id=current_user.id,
-            analysis_period=analysis_period,
-        )
+        with gemini_user_scope(current_user):
+            return technical_agent.analyze(
+                db,
+                stock_id,
+                session_id=f"user-{current_user.id}",
+                force_refresh=force_refresh,
+                user_id=current_user.id,
+                analysis_period=analysis_period,
+            )
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
     except Exception as e:
@@ -96,14 +99,15 @@ def get_news_sentiment_analysis(
     """Runs or retrieves the News & Sentiment Analysis Agent scoped to the authenticated user."""
     _ensure_equity_stock(db, stock_id)
     try:
-        return news_sentiment_agent.analyze(
-            db,
-            stock_id,
-            session_id=f"user-{current_user.id}",
-            force_refresh=force_refresh,
-            user_id=current_user.id,
-            analysis_period=analysis_period,
-        )
+        with gemini_user_scope(current_user):
+            return news_sentiment_agent.analyze(
+                db,
+                stock_id,
+                session_id=f"user-{current_user.id}",
+                force_refresh=force_refresh,
+                user_id=current_user.id,
+                analysis_period=analysis_period,
+            )
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
     except Exception as e:
@@ -126,14 +130,15 @@ def get_risk_analysis(
     """Runs or retrieves the Risk Analysis Agent scoped to the authenticated user."""
     _ensure_equity_stock(db, stock_id)
     try:
-        return risk_agent.analyze(
-            db,
-            stock_id,
-            session_id=f"user-{current_user.id}",
-            force_refresh=force_refresh,
-            user_id=current_user.id,
-            analysis_period=analysis_period,
-        )
+        with gemini_user_scope(current_user):
+            return risk_agent.analyze(
+                db,
+                stock_id,
+                session_id=f"user-{current_user.id}",
+                force_refresh=force_refresh,
+                user_id=current_user.id,
+                analysis_period=analysis_period,
+            )
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
     except Exception as e:

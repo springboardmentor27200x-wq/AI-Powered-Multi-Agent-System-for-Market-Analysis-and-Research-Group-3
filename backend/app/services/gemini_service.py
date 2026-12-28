@@ -25,6 +25,7 @@ from backend.app.schemas.agents import strip_gemini_wrapper_metadata
 from backend.app.services.orchestration.state import GEMINI_CONCURRENCY_SEMAPHORE
 from backend.app.services.provider_governance import (
     gemini_quota_manager,
+    is_caller_authorized_for_gemini,
     record_provider_event,
     scrub_sensitive_text,
 )
@@ -231,6 +232,14 @@ class GeminiService:
             return self._build_fallback_response(
                 fallback_data=fallback_data,
                 reason="Gemini AI provider disabled by runtime configuration (GEMINI_ENABLED=false).",
+            )
+
+        auth_ok, auth_reason = is_caller_authorized_for_gemini()
+        if not auth_ok:
+            record_provider_event("gemini", "structured_interpretation", "RESTRICTED", error_category="ACADEMIC_DEMO_AI_RESTRICTED")
+            return self._build_fallback_response(
+                fallback_data=fallback_data,
+                reason=auth_reason or "Gemini AI restricted to authorized academic demonstration accounts.",
             )
 
         if not self.is_configured:

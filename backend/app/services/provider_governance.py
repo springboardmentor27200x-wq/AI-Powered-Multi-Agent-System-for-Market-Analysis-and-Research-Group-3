@@ -4,8 +4,11 @@ import datetime
 import re
 import time
 from collections import deque
+from contextlib import contextmanager
+from contextvars import ContextVar
 from threading import Lock
-from typing import Any, Deque, Dict, Iterable, List, Optional, Tuple
+from typing import Any, Deque, Dict, Iterable, Iterator, List, Optional, Tuple
+from sqlalchemy.orm import Session
 
 from backend.app.core.config import settings
 from backend.app.core.logging import logger
@@ -312,6 +315,87 @@ class GeminiQuotaManager:
 
 
 gemini_quota_manager = GeminiQuotaManager()
+
+_gemini_caller_authorized: ContextVar[Optional[Tuple[bool, Optional[str]]]] = ContextVar(
+    "_gemini_caller_authorized",
+    default=None,
+)
+
+
+def is_gemini_restricted_mode() -> bool:
+    """Returns True when Gemini access must be limited to explicitly authorized academic evaluation accounts."""
+    return bool(
+        getattr(settings, "ACADEMIC_DEMO_MODE", False)
+        or getattr(settings, "GEMINI_RESTRICTED_ACCESS", False)
+    )
+
+
+def _get_authorized_email_set() -> set[str]:
+    raw = str(getattr(settings, "GEMINI_AUTHORIZED_USER_EMAILS", "") or "")
+    return {e.strip().lower() for e in raw.split(",") if e and e.strip()}
+
+
+def is_user_authorized_for_gemini(user: Any) -> Tuple[bool, Optional[str]]:
+    """Verifies whether `user` is authorized on the backend to consume Gemini AI quota."""
+    if not is_gemini_restricted_mode():
+        return True, None
+    if user is None or not getattr(user, "is_active", True):
+        return (
+            False,
+            "ACADEMIC_DEMO_AI_RESTRICTED: Live Gemini AI is restricted to authorized academic evaluation accounts.",
+        )
+
+    email = (getattr(user, "email", "") or "").strip().lower()
+    role = (getattr(user, "role", "") or "").strip().upper()
+    allowlist = _get_authorized_email_set()
+    if allowlist:
+        if email in allowlist:
+            return True, None
+        return (
+            False,
+            "ACADEMIC_DEMO_AI_RESTRICTED: Account is not in the authorized academic Gemini allowlist; using deterministic fallback.",
+        )
+
+    if role == "ADMIN":
+        return True, None
+    return (
+        False,
+        "ACADEMIC_DEMO_AI_RESTRICTED: Live Gemini AI requires explicit evaluator authorization.",
+    )
+
+
+def is_caller_authorized_for_gemini() -> Tuple[bool, Optional[str]]:
+    """Fail-closed check inspecting active request/worker caller authorization context."""
+    if not is_gemini_restricted_mode():
+        return True, None
+    ctx_val = _gemini_caller_authorized.get()
+    if ctx_val is None:
+        return (
+            False,
+            "ACADEMIC_DEMO_AI_RESTRICTED: Missing authorized evaluator context for live Gemini request.",
+        )
+    return ctx_val
+
+
+@contextmanager
+def gemini_user_scope(user: Any) -> Iterator[Tuple[bool, Optional[str]]]:
+    """Binds backend per-user Gemini authorization status for the current request or worker context."""
+    status_tuple = is_user_authorized_for_gemini(user)
+    token = _gemini_caller_authorized.set(status_tuple)
+    try:
+        yield status_tuple
+    finally:
+        _gemini_caller_authorized.reset(token)
+
+
+@contextmanager
+def gemini_user_id_scope(db: Session, user_id: Optional[int]) -> Iterator[Tuple[bool, Optional[str]]]:
+    """Loads user from PostgreSQL by user_id and binds backend Gemini authorization context cleanly."""
+    user = None
+    if user_id is not None:
+        user = db.query(models.User).filter(models.User.id == user_id).first()
+    with gemini_user_scope(user) as st:
+        yield st
 
 
 def is_synthetic_source(value: Optional[str]) -> bool:

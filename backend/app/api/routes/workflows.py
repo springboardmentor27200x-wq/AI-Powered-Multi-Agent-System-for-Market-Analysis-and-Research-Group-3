@@ -21,6 +21,7 @@ from backend.app.services.orchestration.report_comparison import (
     compare_persisted_reports,
 )
 from backend.app.services.orchestration.supervisor import research_supervisor_service
+from backend.app.services.provider_governance import gemini_user_scope
 from backend.app.services.orchestration.workflow_persistence import (
     ConcurrencyLimitError,
     IdempotencyConflictError,
@@ -64,7 +65,7 @@ def start_research_workflow(
         )
 
     try:
-        with _RESOLVE_WORKFLOW_LOCK:
+        with gemini_user_scope(current_user), _RESOLVE_WORKFLOW_LOCK:
             if payload.auto_resolve and not payload.force_refresh:
                 resolved = find_eligible_or_active_workflow(
                     db=db,
@@ -150,13 +151,14 @@ def resolve_research_workflow(
         )
 
     try:
-        return find_eligible_or_active_workflow(
-            db=db,
-            stock_id=stock_id,
-            user_id=current_user.id,
-            analysis_period=period_norm,
-            auto_initiate=auto_initiate,
-        )
+        with gemini_user_scope(current_user):
+            return find_eligible_or_active_workflow(
+                db=db,
+                stock_id=stock_id,
+                user_id=current_user.id,
+                analysis_period=period_norm,
+                auto_initiate=auto_initiate,
+            )
     except ValueError as exc:
         msg = str(exc)
         if "index" in msg.lower():

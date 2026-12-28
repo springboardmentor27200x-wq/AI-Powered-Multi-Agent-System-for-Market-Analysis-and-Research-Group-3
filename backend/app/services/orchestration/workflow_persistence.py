@@ -14,6 +14,7 @@ from backend.app.db import models
 from backend.app.db.session import SessionLocal
 from backend.app.core.config import settings
 from backend.app.core.logging import logger
+from backend.app.services.provider_governance import is_caller_authorized_for_gemini
 from backend.app.services.research_persistence_service import (
     METHODOLOGY_VERSIONS,
     normalize_analysis_period,
@@ -783,8 +784,10 @@ def find_eligible_or_active_workflow(
                     meth_ok = False
                     break
             snap_ok = (latest_persisted.workflow_input_snapshot_id == current_snap_id)
+            caller_ai_eligible = bool(getattr(settings, "GEMINI_ENABLED", True) and is_caller_authorized_for_gemini()[0])
+            ai_upgrade_pending = caller_ai_eligible and (not bool(getattr(latest_persisted, "ai_available", False)))
 
-            if meth_ok and snap_ok and latest_persisted.execution_status == "COMPLETED":
+            if meth_ok and snap_ok and (not ai_upgrade_pending) and latest_persisted.execution_status == "COMPLETED":
                 if freshness["is_fresh"]:
                     return {
                         "resolution_status": "CACHED_VALID",

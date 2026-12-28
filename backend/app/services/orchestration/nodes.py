@@ -14,6 +14,7 @@ from backend.app.services.agents.news_agent import news_sentiment_agent
 from backend.app.services.agents.risk_agent import risk_agent
 from backend.app.services.agents.technical_agent import technical_agent
 from backend.app.services.data_service import data_service
+from backend.app.services.provider_governance import gemini_user_id_scope
 from backend.app.services.orchestration.report_synthesis import (
     ConsolidatedResearchReportSchema,
     detect_cross_agent_conflicts,
@@ -340,7 +341,8 @@ def _run_specialist_agent(
             }
             if peer_signals is not None:
                 kwargs["peer_signals"] = peer_signals
-            result = agent_singleton.analyze(db, stock_id, **kwargs)
+            with gemini_user_id_scope(db, user_id):
+                result = agent_singleton.analyze(db, stock_id, **kwargs)
             if time.monotonic() > deadline:
                 logger.warning(f"Workflow {wf_id} node {node_name} completed past deadline.")
             last_exc = None
@@ -545,22 +547,27 @@ def supervisor_synthesis_node(state: WorkflowState) -> Dict[str, Any]:
 
     merge_workflow_progress(wf_id, node_update={"supervisor_synthesis": _node_meta("RUNNING", started_at=started_iso)})
 
-    report_dict, ai_used, model_name, extra_warns = synthesize_supervisor_and_build_report(
-        stock_identity=state.get("stock_identity") or {},
-        analysis_period=state.get("analysis_period") or "1y",
-        snapshot_capture_time=state.get("snapshot_capture_time"),
-        workflow_input_snapshot_id=state.get("workflow_input_snapshot_id"),
-        workflow_status=state.get("workflow_status") or "COMPLETED",
-        contracts=contracts,
-        conflicts=conflicts,
-        agent_statuses=statuses,
-        linked_result_ids=res_ids,
-        methodology_versions=meth_vers,
-        errors=list(state.get("errors") or []),
-        warnings=list(state.get("warnings") or []),
-        use_gemini=use_gemini,
-        source_provenance=source_provenance,
-    )
+    db_auth = SessionLocal()
+    try:
+        with gemini_user_id_scope(db_auth, state.get("user_id")):
+            report_dict, ai_used, model_name, extra_warns = synthesize_supervisor_and_build_report(
+                stock_identity=state.get("stock_identity") or {},
+                analysis_period=state.get("analysis_period") or "1y",
+                snapshot_capture_time=state.get("snapshot_capture_time"),
+                workflow_input_snapshot_id=state.get("workflow_input_snapshot_id"),
+                workflow_status=state.get("workflow_status") or "COMPLETED",
+                contracts=contracts,
+                conflicts=conflicts,
+                agent_statuses=statuses,
+                linked_result_ids=res_ids,
+                methodology_versions=meth_vers,
+                errors=list(state.get("errors") or []),
+                warnings=list(state.get("warnings") or []),
+                use_gemini=use_gemini,
+                source_provenance=source_provenance,
+            )
+    finally:
+        db_auth.close()
 
     node_upd = {"supervisor_synthesis": _node_meta("COMPLETED", started_at=started_iso, completed_at=_now_iso(), elapsed_ms=int((time.monotonic() - t0) * 1000))}
     merge_workflow_progress(

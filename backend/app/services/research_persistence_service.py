@@ -13,9 +13,11 @@ from typing import Dict, Any, List, Optional, Tuple
 from sqlalchemy.orm import Session
 from sqlalchemy import desc
 from backend.app.db import models
+from backend.app.core.config import settings
 from backend.app.core.logging import logger
 from backend.app.schemas.agents import build_shared_agent_contract
 from backend.app.services.news_collector import NewsCollector, classify_publisher
+from backend.app.services.provider_governance import is_caller_authorized_for_gemini
 
 METHODOLOGY_VERSIONS: Dict[str, str] = {
     "FUNDAMENTAL": "fund-v5-wave-d",
@@ -1021,6 +1023,9 @@ class ResearchPersistenceService:
                 methodology_version=meth_ver,
                 input_version=pre_bundle["input_version"],
             )
+            caller_ai_eligible = bool(getattr(settings, "GEMINI_ENABLED", True) and is_caller_authorized_for_gemini()[0])
+            if cached and (not getattr(cached, "ai_available", False)) and caller_ai_eligible:
+                cached = None
             if cached and cached.analysis_output:
                 formatted = self._format_cached_payload(cached)
                 if agent_upper == "NEWS_SENTIMENT":
@@ -1053,6 +1058,9 @@ class ResearchPersistenceService:
                     methodology_version=meth_ver,
                     input_version=input_ver,
                 )
+                caller_ai_eligible = bool(getattr(settings, "GEMINI_ENABLED", True) and is_caller_authorized_for_gemini()[0])
+                if cached and (not getattr(cached, "ai_available", False)) and caller_ai_eligible:
+                    cached = None
                 if cached and cached.analysis_output:
                     formatted = self._format_cached_payload(cached)
                     if agent_upper == "NEWS_SENTIMENT":

@@ -117,6 +117,14 @@ class Settings(BaseSettings):
         default=False,
         description="Restrictive demo mode flag (disabled by default; never seeds hardcoded credentials)",
     )
+    GEMINI_RESTRICTED_ACCESS: bool = Field(
+        default=False,
+        description="When true (or when ACADEMIC_DEMO_MODE=true), restrict outbound Gemini generation strictly to explicitly authorized evaluator accounts.",
+    )
+    GEMINI_AUTHORIZED_USER_EMAILS: str = Field(
+        default="",
+        description="Comma-separated lowercase emails of explicitly authorized academic demonstration evaluators.",
+    )
 
     # Hybrid Scheduler Settings
     SCHEDULER_INTERVAL_SECONDS: int = Field(default=300, description="Background periodic refresh interval (5 mins)")

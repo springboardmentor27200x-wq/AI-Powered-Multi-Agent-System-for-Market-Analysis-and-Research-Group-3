@@ -19,6 +19,7 @@ from backend.app.services.assistant.service import (
     copilot_service,
 )
 from backend.app.services.assistant.tools import InvalidContextError, UnauthorizedContextError
+from backend.app.services.provider_governance import gemini_user_scope
 
 router = APIRouter()
 
@@ -79,7 +80,8 @@ def post_message(
     db: Session = Depends(get_db),
 ):
     try:
-        return copilot_service.send_message(db, current_user, conversation_id, payload)
+        with gemini_user_scope(current_user):
+            return copilot_service.send_message(db, current_user, conversation_id, payload)
     except ConversationNotFoundError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc))
     except InvalidContextError as exc:
