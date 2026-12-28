@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { BarChart3 } from 'lucide-react';
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000';
+const API_BASE = (import.meta.env.VITE_API_URL || 'https://stock-research-backend-m197.onrender.com').replace(/\/+$/, '');
 
 export default function Login({ onLogin }) {
   const [email, setEmail] = useState('');
