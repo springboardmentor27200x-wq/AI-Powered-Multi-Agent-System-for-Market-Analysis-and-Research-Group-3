@@ -373,15 +373,20 @@ def _parse_optional_dt(val: str | None) -> datetime | None:
     except ValueError:
         return None
 
-
 # ======================= App and routes =======================
-app = FastAPI(title="Multi-Agent Stock Research Analyst API")
+app = FastAPI(title="Stock Research Analyst API")
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origin_regex=r"http://(localhost|127\.0\.0\.1):\d+",
+    allow_origins=[
+        "https://multi-agent-stock-research-app.vercel.app",
+        "http://localhost:5173",
+    ],
+    allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
 
 
 @app.post("/api/auth/register", response_model=TokenOut, status_code=201)
