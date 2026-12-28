@@ -225,12 +225,6 @@ export function MarketData() {
           </div>
         </div>
 
-        {/* Progressive Chart Education */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-          <ProgressiveDisclosureCard guidance={PAGE_GUIDANCE.market_data} compact />
-          <TopicExplorerStrip topicIds={['ohlcv', 'candlestick', 'sma', 'adjusted_prices']} heading="Chart Terms Explained" />
-        </div>
-
         {/* Primary Price Statistics Bar */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: '14px' }}>
           {/* Latest Closing Price */}
@@ -325,7 +319,7 @@ export function MarketData() {
             <div style={{ fontSize: '11px', color: 'var(--color-text-secondary)', marginTop: '4px' }}>
               {marketData?.available_start_date && marketData?.available_end_date
                 ? `DB Span: ${marketData.available_start_date} to ${marketData.available_end_date}`
-                : `Source: ${summary.source || 'yfinance'}`}
+                : `Source: ${summary.source || 'Source unavailable'}`}
             </div>
           </div>
         </div>
@@ -334,8 +328,8 @@ export function MarketData() {
         <div
           style={{
             padding: '10px 14px',
-            backgroundColor: (marketData?.incomplete_coverage || marketData?.is_stale || marketData?.provider_warning || marketData?.is_synthetic_demo) ? '#FFFBEB' : '#F8FAFC',
-            border: `1px solid ${(marketData?.incomplete_coverage || marketData?.is_stale || marketData?.provider_warning || marketData?.is_synthetic_demo) ? '#FDE68A' : 'var(--color-border)'}`,
+            backgroundColor: (marketData?.is_stale || marketData?.provider_warning || marketData?.is_synthetic_demo) ? '#FFFBEB' : '#F8FAFC',
+            border: `1px solid ${(marketData?.is_stale || marketData?.provider_warning || marketData?.is_synthetic_demo) ? '#FDE68A' : 'var(--color-border)'}`,
             borderRadius: 'var(--radius-xs)',
             fontSize: '12px',
             color: 'var(--color-text-secondary)',
@@ -477,7 +471,7 @@ export function MarketData() {
                     </td>
                     <td>
                       <span style={{ fontSize: '11px', color: 'var(--color-text-secondary)' }}>
-                        {row.source || 'yfinance'}
+                        {row.source || 'Source unavailable'}
                       </span>
                     </td>
                   </tr>
@@ -531,6 +525,12 @@ export function MarketData() {
               </div>
             </div>
           )}
+        </div>
+
+        {/* Collapsible Chart Education (Collapsed by Default) */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+          <ProgressiveDisclosureCard guidance={PAGE_GUIDANCE.market_data} compact />
+          <TopicExplorerStrip topicIds={['ohlcv', 'candlestick', 'sma', 'adjusted_prices']} heading="Chart Terms Explained" />
         </div>
       </div>
     </ErrorBoundary>

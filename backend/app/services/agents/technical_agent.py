@@ -112,7 +112,7 @@ class TechnicalAgent:
         if input_bundle and input_bundle.get("evidence_sources"):
             fallback_synthesis["source_references"] = list(input_bundle["evidence_sources"])
         elif valid_prices:
-            p_sources = sorted({str(getattr(p, "source", None) or "yfinance") for p in valid_prices})
+            p_sources = sorted({str(getattr(p, "source", None) or "Source unavailable") for p in valid_prices})
             fallback_synthesis["source_references"] = [
                 f"Stored Market OHLCV ({', '.join(p_sources)}: {valid_prices[0].date.isoformat()} to {valid_prices[-1].date.isoformat()}, {len(valid_prices)} sessions)"
             ]

@@ -41,7 +41,8 @@ def _evaluate_market_freshness(
             "freshness_note": "No historical EOD OHLCV sessions stored for this security.",
         }
 
-    today_ist = (now_utc + datetime.timedelta(hours=5, minutes=30)).date()
+    now_ist = now_utc + datetime.timedelta(hours=5, minutes=30)
+    today_ist = now_ist.date()
     # Roll back weekend days to identify expected latest weekday trading session
     expected_weekday = today_ist
     if expected_weekday.weekday() == 5:  # Saturday -> Friday
@@ -61,7 +62,13 @@ def _evaluate_market_freshness(
     if weekday_lag <= 1:
         status_lbl = "CURRENT_EOD"
         is_stale = False
-        note = f"Latest stored EOD close is {latest_trading_date.isoformat()} (within current trading/weekend window)."
+        if latest_trading_date == today_ist and now_ist.time() < datetime.time(15, 45):
+            note = (
+                f"Latest stored observation is {latest_trading_date.isoformat()} "
+                "(delayed in-session observation before 15:30 IST close — not a finalized EOD close or real-time quote)."
+            )
+        else:
+            note = f"Latest stored EOD close is {latest_trading_date.isoformat()} (within current trading/weekend window)."
     elif weekday_lag <= 3:
         status_lbl = "RECENT_TRADING_DAY"
         is_stale = bool(retrieval_age_mins is not None and retrieval_age_mins > settings.DATA_CACHE_EXPIRY_MINUTES)

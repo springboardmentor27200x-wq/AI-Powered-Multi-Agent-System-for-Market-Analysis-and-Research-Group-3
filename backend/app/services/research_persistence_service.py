@@ -327,7 +327,7 @@ class ResearchPersistenceService:
             if doc_ref not in ev_refs and len(ev_refs) < 5:
                 ev_refs.append(doc_ref)
         if bundle.get("sliced_prices"):
-            p_sources = sorted({str(p.source or "yfinance") for p in bundle["sliced_prices"]})
+            p_sources = sorted({str(p.source or "Source unavailable") for p in bundle["sliced_prices"]})
             d0 = bundle["sliced_prices"][0].date.isoformat()
             d1 = bundle["sliced_prices"][-1].date.isoformat()
             ev_refs.append(f"Stored Market OHLCV ({', '.join(p_sources)}: {d0} to {d1}, {len(bundle['sliced_prices'])} sessions)")
@@ -461,7 +461,7 @@ class ResearchPersistenceService:
             if doc_ref not in ev_refs and len(ev_refs) < 5:
                 ev_refs.append(doc_ref)
         if bundle.get("sliced_prices"):
-            p_sources = sorted({str(p.source or "yfinance") for p in bundle["sliced_prices"]})
+            p_sources = sorted({str(p.source or "Source unavailable") for p in bundle["sliced_prices"]})
             d0 = bundle["sliced_prices"][0].date.isoformat()
             d1 = bundle["sliced_prices"][-1].date.isoformat()
             ev_refs.append(f"Stored Market OHLCV ({', '.join(p_sources)}: {d0} to {d1}, {len(bundle['sliced_prices'])} sessions)")

@@ -155,7 +155,13 @@ export function EvidenceQualityCentre({
             Period: {report.fundamental_analysis?.reporting_period || 'Not Recorded'}
           </div>
           <div style={{ fontSize: '10.5px', color: 'var(--color-text-muted)', marginTop: '2px' }}>
-            Stored Periods: {Array.isArray(finData.periods) && finData.periods.length ? finData.periods.slice(0, 4).join(', ') : 'Not Recorded'}
+            Stored Periods:{' '}
+            {Array.isArray(finData.periods) && finData.periods.length
+              ? finData.periods
+                  .slice(0, 4)
+                  .map((p) => (typeof p === 'string' ? p : p?.period_end ? `${p.period_end}${p.period_type ? ` (${p.period_type})` : ''}` : String(p)))
+                  .join(', ')
+              : 'Not Recorded'}
           </div>
         </div>
 

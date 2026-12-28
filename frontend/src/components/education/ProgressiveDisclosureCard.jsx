@@ -46,24 +46,19 @@ export function ProgressiveDisclosureCard({
         backgroundColor: '#F8FAFC',
         border: '1px solid #DCE2E9',
         borderRadius: '6px',
-        padding: compact ? '10px 12px' : '12px 14px',
+        padding: expanded ? (compact ? '10px 12px' : '12px 14px') : '7px 12px',
         fontSize: '12.5px',
       }}
     >
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '10px' }}>
-        <div style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', flex: 1 }}>
-          <BookOpen size={15} color="#285B9E" style={{ flexShrink: 0, marginTop: '2px' }} />
-          <div>
-            <div style={{ fontWeight: 700, color: '#182B42', fontSize: compact ? '12px' : '12.5px' }}>
-              {heading}
-            </div>
-            <p style={{ color: '#475569', marginTop: '3px', lineHeight: 1.5, fontSize: compact ? '11.5px' : '12.5px' }}>
-              {l1Text}
-            </p>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: 1, minWidth: 0 }}>
+          <BookOpen size={14} color="#285B9E" style={{ flexShrink: 0 }} />
+          <div style={{ fontWeight: 600, color: '#182B42', fontSize: compact ? '11.5px' : '12px' }}>
+            {heading}
           </div>
         </div>
 
-        {(l2Text || l3Formula || limitText) && (
+        {(l1Text || l2Text || l3Formula || limitText) && (
           <button
             type="button"
             onClick={() => setExpanded((prev) => !prev)}
@@ -72,19 +67,19 @@ export function ProgressiveDisclosureCard({
               display: 'inline-flex',
               alignItems: 'center',
               gap: '4px',
-              padding: '5px 9px',
-              minHeight: '30px',
+              padding: '3px 9px',
+              minHeight: '26px',
               borderRadius: '4px',
               border: '1px solid #CBD5E1',
               backgroundColor: '#FFFFFF',
               color: '#285B9E',
-              fontSize: '11.5px',
+              fontSize: '11px',
               fontWeight: 600,
               cursor: 'pointer',
               flexShrink: 0,
             }}
           >
-            <span>{expanded ? 'Show Less' : 'Learn More'}</span>
+            <span>{expanded ? 'Hide Guide' : 'Show Guide'}</span>
             {expanded ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
           </button>
         )}
@@ -93,8 +88,8 @@ export function ProgressiveDisclosureCard({
       {expanded && (
         <div
           style={{
-            marginTop: '10px',
-            paddingTop: '10px',
+            marginTop: '9px',
+            paddingTop: '9px',
             borderTop: '1px solid #E2E8F0',
             display: 'flex',
             flexDirection: 'column',
@@ -102,6 +97,11 @@ export function ProgressiveDisclosureCard({
             fontSize: '12px',
           }}
         >
+          {l1Text && (
+            <p style={{ color: '#475569', margin: 0, lineHeight: 1.5, fontSize: compact ? '11.5px' : '12px' }}>
+              {l1Text}
+            </p>
+          )}
           {l2Text && (
             <div>
               <strong style={{ color: '#182B42' }}>Why it matters: </strong>
@@ -166,7 +166,8 @@ export function ProgressiveDisclosureCard({
 /**
  * Compact multi-term guide strip using expandable glossary pills.
  */
-export function TopicExplorerStrip({ topicIds = [], heading = 'Key Terms Explained' }) {
+export function TopicExplorerStrip({ topicIds = [], heading = 'Key Terms Explained', defaultOpen = false }) {
+  const [stripOpen, setStripOpen] = useState(defaultOpen);
   const [selectedId, setSelectedId] = useState(null);
   const topics = topicIds.map((id) => EDUCATION_TOPICS[id]).filter(Boolean);
   if (topics.length === 0) return null;
@@ -178,49 +179,76 @@ export function TopicExplorerStrip({ topicIds = [], heading = 'Key Terms Explain
         backgroundColor: '#FFFFFF',
         border: '1px solid #DCE2E9',
         borderRadius: '6px',
-        padding: '12px 14px',
+        padding: stripOpen ? '10px 12px' : '7px 12px',
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 700, color: '#182B42' }}>
-          <HelpCircle size={14} color="#285B9E" />
-          <span>{heading}:</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11.5px', fontWeight: 600, color: '#182B42' }}>
+          <HelpCircle size={13} color="#285B9E" />
+          <span>{heading} ({topics.length})</span>
         </div>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-          {topics.map((t) => {
-            const isActive = selectedId === t.id;
-            return (
-              <button
-                key={t.id}
-                type="button"
-                aria-expanded={isActive}
-                onClick={() => setSelectedId((prev) => (prev === t.id ? null : t.id))}
-                style={{
-                  padding: '4px 9px',
-                  fontSize: '11.5px',
-                  fontWeight: 600,
-                  borderRadius: '999px',
-                  border: `1px solid ${isActive ? '#285B9E' : '#CBD5E1'}`,
-                  backgroundColor: isActive ? '#EBF2FA' : '#F8FAFC',
-                  color: isActive ? '#1E467B' : '#334155',
-                  cursor: 'pointer',
-                }}
-              >
-                {t.abbreviation || t.term}
-              </button>
-            );
-          })}
-        </div>
+        <button
+          type="button"
+          aria-expanded={stripOpen}
+          onClick={() => setStripOpen((prev) => !prev)}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '4px',
+            padding: '3px 9px',
+            minHeight: '26px',
+            borderRadius: '4px',
+            border: '1px solid #CBD5E1',
+            backgroundColor: '#F8FAFC',
+            color: '#285B9E',
+            fontSize: '11px',
+            fontWeight: 600,
+            cursor: 'pointer',
+          }}
+        >
+          <span>{stripOpen ? 'Hide Terms' : 'Show Terms'}</span>
+          {stripOpen ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
+        </button>
       </div>
 
-      {activeTopic && (
-        <div style={{ marginTop: '10px' }}>
-          <ProgressiveDisclosureCard
-            topic={activeTopic}
-            defaultExpanded={true}
-            compact={true}
-            copilotPrompt={`What is ${activeTopic.term} and how does it apply here?`}
-          />
+      {stripOpen && (
+        <div style={{ marginTop: '8px', paddingTop: '8px', borderTop: '1px solid #E2E8F0' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+            {topics.map((t) => {
+              const isActive = selectedId === t.id;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  aria-expanded={isActive}
+                  onClick={() => setSelectedId((prev) => (prev === t.id ? null : t.id))}
+                  style={{
+                    padding: '4px 9px',
+                    fontSize: '11.5px',
+                    fontWeight: 600,
+                    borderRadius: '999px',
+                    border: `1px solid ${isActive ? '#285B9E' : '#CBD5E1'}`,
+                    backgroundColor: isActive ? '#EBF2FA' : '#F8FAFC',
+                    color: isActive ? '#1E467B' : '#334155',
+                    cursor: 'pointer',
+                  }}
+                >
+                  {t.abbreviation || t.term}
+                </button>
+              );
+            })}
+          </div>
+
+          {activeTopic && (
+            <div style={{ marginTop: '10px' }}>
+              <ProgressiveDisclosureCard
+                topic={activeTopic}
+                defaultExpanded={true}
+                compact={true}
+                copilotPrompt={`What is ${activeTopic.term} and how does it apply here?`}
+              />
+            </div>
+          )}
         </div>
       )}
     </div>

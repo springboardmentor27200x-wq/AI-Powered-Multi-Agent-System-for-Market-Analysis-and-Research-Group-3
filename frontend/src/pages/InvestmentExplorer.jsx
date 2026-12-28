@@ -46,7 +46,7 @@ function getFreshnessMeta(status) {
     return { label: 'Recent Trading Day', cls: 'badge badge-primary', isStale: false };
   }
   if (status === 'STALE' || status === 'DELAYED') {
-    return { label: 'Past Closing Data', cls: 'badge badge-warning', isStale: true };
+    return { label: 'Past Closing Data', cls: 'badge badge-neutral', isStale: true };
   }
   return { label: 'Freshness Unconfirmed', cls: 'badge badge-neutral', isStale: true };
 }
@@ -282,17 +282,41 @@ export function InvestmentExplorer() {
           </button>
         </div>
 
-        {/* Concise 3-Step Customer Guide & Company-Independence Clarifier */}
+        {/* Concise Affordability Disclaimer + Collapsible 3-Step Guide */}
         <div
+          style={{
+            padding: '10px 14px',
+            backgroundColor: '#F8FAFC',
+            border: '1px solid #E2E8F0',
+            borderLeft: '3px solid var(--color-primary)',
+            borderRadius: '4px',
+            fontSize: '12px',
+            color: '#334155',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: '8px',
+          }}
+        >
+          <span>
+            <strong>Key Distinction:</strong> Affordability tells you whether a share fits within your budget — not suitability for investment. Adjustments stay private in this session ({selectedStock ? `active workspace target: ${selectedStock.exchange}: ${selectedStock.ticker}` : 'workspace independent'}).
+          </span>
+        </div>
+
+        <details
           className="enterprise-card"
           style={{
             marginBottom: 0,
-            padding: '14px 18px',
+            padding: '8px 14px',
             backgroundColor: '#FAFCFE',
             borderLeft: '4px solid var(--color-primary)',
           }}
         >
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(210px, 100%), 1fr))', gap: '12px', marginBottom: '12px' }}>
+          <summary style={{ cursor: 'pointer', fontSize: '12px', fontWeight: 600, color: '#182B42' }}>
+            How This Planner Works (3-Step Educational Guide &amp; Worked Example)
+          </summary>
+          <div style={{ marginTop: '10px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(210px, 100%), 1fr))', gap: '12px', marginBottom: '10px' }}>
             <div style={{ padding: '10px 12px', backgroundColor: '#FFFFFF', border: '1px solid var(--color-border-subtle)', borderRadius: '4px' }}>
               <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--color-primary)', textTransform: 'uppercase' }}>Stage 1</div>
               <div style={{ fontSize: '13px', fontWeight: 700, color: '#182B42' }}>1. Plan your monthly budget</div>
@@ -309,30 +333,10 @@ export function InvestmentExplorer() {
               <div style={{ fontSize: '12px', color: 'var(--color-text-secondary)', marginTop: '2px' }}>Review financials, risks, and filings before forming any view.</div>
             </div>
           </div>
-
-          <div
-            style={{
-              padding: '9px 12px',
-              backgroundColor: '#FFFBEB',
-              border: '1px solid #FDE68A',
-              borderRadius: '4px',
-              fontSize: '12px',
-              color: '#92400E',
-              marginBottom: '10px',
-            }}
-          >
-            <strong>Key Distinction:</strong> Affordability tells you whether a share fits within your budget. It does not tell you whether the investment is suitable for you.
+          <div style={{ fontSize: '11.5px', color: 'var(--color-text-secondary)' }}>
+            Hypothetical Worked Example: ₹10,000/mo × 25% = ₹2,500 split (₹7,500 remaining unallocated budget).
           </div>
-
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', alignItems: 'center', justifyContent: 'space-between', fontSize: '11.5px', color: 'var(--color-text-secondary)', borderTop: '1px solid var(--color-border-subtle)', paddingTop: '8px' }}>
-            <div>
-              <strong>Workspace Separation:</strong> Active research target ({selectedStock ? `${selectedStock.exchange}: ${selectedStock.ticker}` : 'None selected'}) stays unchanged when you adjust budget sliders here. Rows below explore hypothetical affordability only.
-            </div>
-            <span className="badge badge-neutral" style={{ fontSize: '10.5px' }}>
-              Hypothetical Worked Example: ₹10,000/mo × 25% = ₹2,500 split (₹7,500 left)
-            </span>
-          </div>
-        </div>
+        </details>
 
         {/* Section A & Section B Grid */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(280px, 100%), 1fr))', gap: '16px' }}>
@@ -632,19 +636,19 @@ export function InvestmentExplorer() {
           <div
             style={{
               padding: '10px 14px',
-              backgroundColor: '#FFFBEB',
-              border: '1px solid #FDE68A',
+              backgroundColor: '#F8FAFC',
+              border: '1px solid #E2E8F0',
               borderRadius: '4px',
               marginBottom: '14px',
               fontSize: '11.5px',
-              color: '#92400E',
+              color: '#475569',
               display: 'flex',
               alignItems: 'flex-start',
               gap: '8px',
               lineHeight: 1.5,
             }}
           >
-            <AlertTriangle size={14} style={{ flexShrink: 0, marginTop: '2px' }} />
+            <Info size={14} color="var(--color-primary)" style={{ flexShrink: 0, marginTop: '2px' }} />
             <div>
               <strong>Independent Row Explanation:</strong> Every company row below independently tests the same <strong>{formatInr(allocSplit.allocatedAmount)}</strong> allocation at its latest available unadjusted closing price (market indices excluded). Displayed rows do <strong>not</strong> form a combined portfolio. <strong>Whole Shares</strong> = whole shares fitting inside {formatInr(allocSplit.allocatedAmount)}; <strong>Remaining Budget / Unused Allocation</strong> = cash left over after that hypothetical purchase. Brokerage, STT, GST, and stamp duty are excluded, and live market prices may differ. <strong>Affordability tells you whether a share fits within your budget. It does not tell you whether the investment is suitable for you.</strong>
             </div>
@@ -755,17 +759,16 @@ export function InvestmentExplorer() {
           )}
         </section>
 
-        {/* Section D — Financial Learning */}
-        <section aria-labelledby="sec-d-heading" className="enterprise-card" style={{ marginBottom: 0 }}>
-          <div className="card-header" style={{ flexWrap: 'wrap', gap: '8px' }}>
-            <div className="card-title" id="sec-d-heading">
-              <BookOpen size={16} color="var(--color-primary)" />
-              <span>Financial Concepts Explained</span>
-            </div>
-            <span className="badge badge-neutral">Beginner Guide</span>
-          </div>
+        {/* Section D — Financial Learning (Collapsed by Default) */}
+        <details className="enterprise-card" style={{ marginBottom: 0, padding: '10px 16px' }}>
+          <summary style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '13px', fontWeight: 700, color: '#182B42' }}>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '7px' }}>
+              <BookOpen size={15} color="var(--color-primary)" />
+              <span>Financial Concepts Explained ({LEARNING_CARDS.length} Topics — Expand Guide)</span>
+            </span>
+          </summary>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(280px, 100%), 1fr))', gap: '12px' }}>
+          <div style={{ marginTop: '12px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(280px, 100%), 1fr))', gap: '10px' }}>
             {LEARNING_CARDS.map((card) => (
               <ProgressiveDisclosureCard
                 key={card.id}
@@ -779,7 +782,7 @@ export function InvestmentExplorer() {
               />
             ))}
           </div>
-        </section>
+        </details>
 
         {/* Section E — Explicit Research Navigation */}
         <section aria-labelledby="sec-e-heading" className="enterprise-card" style={{ marginBottom: 0 }}>

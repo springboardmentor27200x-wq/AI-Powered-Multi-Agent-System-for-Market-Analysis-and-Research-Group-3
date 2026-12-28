@@ -57,6 +57,12 @@ export function AgentSummaryCard({
             {isAi ? 'AI Research Summary' : 'Deterministic Analysis'}
           </span>
 
+          {isAi && (
+            <span className="badge badge-primary" style={{ fontSize: '11px' }}>
+              Gemini AI{interpretation.model_name && interpretation.model_name !== 'None' ? ` • ${interpretation.model_name}` : ''}
+            </span>
+          )}
+
           {isPersisted && (
             <span
               style={{

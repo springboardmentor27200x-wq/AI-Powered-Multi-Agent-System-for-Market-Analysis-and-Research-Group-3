@@ -317,26 +317,19 @@ export function StockExplorer() {
             </button>
           </form>
 
-          <div
-            style={{
-              marginTop: '10px',
-              fontSize: '11px',
-              color: 'var(--color-text-secondary)',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px'
-            }}
-          >
-            <Info size={12} color="var(--color-primary)" />
-            <span>
-              Coverage note: Historical prices, financial statements, and news load on demand for supported NSE and BSE equities (official corporate filings load progressively when viewing filings or running comprehensive research).
-            </span>
-          </div>
-
-          <div style={{ marginTop: '12px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            <ProgressiveDisclosureCard guidance={PAGE_GUIDANCE.stock_explorer} compact />
-            <TopicExplorerStrip topicIds={['nse_bse', 'equity', 'freshness_coverage']} heading="Exchange & Coverage Terms" />
-          </div>
+          <details style={{ marginTop: '10px' }}>
+            <summary style={{ fontSize: '11.5px', fontWeight: 600, color: '#285B9E', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+              <Info size={12} color="var(--color-primary)" />
+              <span>Coverage &amp; Exchange Guide</span>
+            </summary>
+            <div style={{ marginTop: '8px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              <div style={{ fontSize: '11px', color: 'var(--color-text-secondary)' }}>
+                Historical prices, financial statements, and news load on demand for supported NSE and BSE equities (corporate filings load progressively when viewing filings or running comprehensive research).
+              </div>
+              <ProgressiveDisclosureCard guidance={PAGE_GUIDANCE.stock_explorer} compact />
+              <TopicExplorerStrip topicIds={['nse_bse', 'equity', 'freshness_coverage']} heading="Exchange & Coverage Terms" />
+            </div>
+          </details>
 
           {searchResults.length > 0 && (
             <div

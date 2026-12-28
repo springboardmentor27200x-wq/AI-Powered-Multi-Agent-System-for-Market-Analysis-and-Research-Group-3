@@ -132,7 +132,7 @@ export function DataSources() {
                       {src.record_count.toLocaleString('en-IN')}
                     </td>
                     <td style={{ fontSize: '12px', color: 'var(--color-text-secondary)', maxWidth: '300px' }}>
-                      {src.error_message || 'Free public permitted endpoint; idempotent upsert'}
+                      {src.error_message || 'Stored provider metadata recorded cleanly; inspect status for feed permissions'}
                     </td>
                   </tr>
                 ))}
@@ -148,9 +148,9 @@ export function DataSources() {
           Data Integrity & Provenance Guarantee
         </h3>
         <p style={{ fontSize: '12px', color: 'var(--color-text-secondary)', lineHeight: 1.6 }}>
-          All financial figures (OHLCV prices, trading volumes, and report metadata) originate directly from authenticated
-          or publicly published feeds. No fabricated or synthetic numbers are generated. Missing dates or unavailable corporate
-          disclosures are explicitly labeled with appropriate provenance tags.
+          Stored records preserve explicit provider provenance (including yfinance, Google News RSS, corporate IR archives,
+          or clearly labelled synthetic demonstration fixtures when external feeds are disabled). Records lacking recorded provenance
+          explicitly display Source unavailable, and restricted disclosures remain transparently tagged.
         </p>
       </div>
     </div>

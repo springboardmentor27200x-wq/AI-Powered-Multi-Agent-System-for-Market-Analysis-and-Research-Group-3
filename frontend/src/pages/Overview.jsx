@@ -226,7 +226,7 @@ export function Overview() {
               </h1>
               {mStatus && (
                 <span
-                  className={`badge ${mStatus.status === 'CLOSED_WEEKEND' ? 'badge-neutral' : 'badge-warning'}`}
+                  className="badge badge-neutral"
                   style={{ fontSize: '11px' }}
                   title={mStatus.note}
                 >
@@ -238,11 +238,6 @@ export function Overview() {
             <p style={{ fontSize: '13px', color: 'var(--color-text-secondary)', maxWidth: '780px', lineHeight: '1.5', marginTop: '4px', marginBottom: 0 }}>
               {BRANDING.productName} Market &amp; Equity Intelligence Workspace — monitor Indian benchmark indices, track covered company movements, and run evidence-grounded research.
             </p>
-            {mStatus?.note && (
-              <p style={{ fontSize: '11px', color: 'var(--color-text-muted)', marginTop: '4px', marginBottom: 0 }}>
-                {mStatus.note}
-              </p>
-            )}
           </div>
           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
             <button
@@ -265,31 +260,18 @@ export function Overview() {
           </div>
         </div>
 
-        {/* Progressive Beginner Guidance */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-          <ProgressiveDisclosureCard guidance={PAGE_GUIDANCE.overview} compact />
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
-            <TopicExplorerStrip
-              topicIds={['nse_bse', 'nifty50', 'india_vix', 'freshness_coverage']}
-              heading="Market Basics"
-            />
-            <Link to="/app/investment-explorer" style={{ fontSize: '12px', fontWeight: 600, color: 'var(--color-primary)', textDecoration: 'none' }}>
-              Open Investment &amp; Affordability Explorer →
-            </Link>
-          </div>
-        </div>
-
-        {/* Market Error or Provider Warnings */}
+        {/* Market Error or Consolidated Provider Disclosure */}
         {marketError && (
           <div style={{ padding: '10px 14px', backgroundColor: '#FEF2F2', border: '1px solid #FECACA', borderRadius: '4px', color: '#991B1B', fontSize: '12.5px' }}>
             {marketError}
           </div>
         )}
         {(indicesBlock?.provider_warnings || []).length > 0 && (
-          <div style={{ padding: '10px 14px', backgroundColor: '#FFFBEB', border: '1px solid #FDE68A', borderRadius: '4px', color: '#92400E', fontSize: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <div style={{ padding: '8px 14px', backgroundColor: '#FFFBEB', border: '1px solid #FDE68A', borderRadius: '4px', color: '#92400E', fontSize: '11.5px', display: 'flex', alignItems: 'center', gap: '8px' }}>
             <Info size={14} style={{ flexShrink: 0 }} />
             <span>
-              <strong>Market Feed Notice:</strong> {indicesBlock.provider_warnings.join(' | ')}
+              <strong>Market Feed Notice:</strong>{' '}
+              {Array.from(new Set(indicesBlock.provider_warnings.map((w) => String(w).replace(/^[^:]+:\s*/, '')))).join(' • ')}
             </span>
           </div>
         )}
@@ -950,6 +932,20 @@ export function Overview() {
             </Link>
           </div>
         )}
+
+        {/* Collapsible Market Guide & Terminology (Collapsed by Default at Bottom) */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+          <ProgressiveDisclosureCard guidance={PAGE_GUIDANCE.overview} compact />
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+            <TopicExplorerStrip
+              topicIds={['nse_bse', 'nifty50', 'india_vix', 'freshness_coverage']}
+              heading="Market Basics"
+            />
+            <Link to="/app/investment-explorer" style={{ fontSize: '12px', fontWeight: 600, color: 'var(--color-primary)', textDecoration: 'none' }}>
+              Open Investment &amp; Affordability Explorer →
+            </Link>
+          </div>
+        </div>
       </div>
     </ErrorBoundary>
   );

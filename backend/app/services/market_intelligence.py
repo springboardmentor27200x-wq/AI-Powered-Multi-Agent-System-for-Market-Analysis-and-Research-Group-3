@@ -362,7 +362,7 @@ def get_indices_snapshot(
             "pct_change": pct_chg,
             "observation_date": latest.date.isoformat() if latest.date else None,
             "retrieved_at": latest.retrieved_at.isoformat() if latest.retrieved_at else None,
-            "source_attribution": f"{latest.source or 'yfinance'} ({spec['provider_symbol']})",
+            "source_attribution": f"{latest.source or 'Source unavailable'} ({spec['provider_symbol']})",
             "freshness_status": fresh["freshness_status"],
             "data_tier": data_tier,
             "is_stale": fresh["is_stale"],
@@ -462,7 +462,7 @@ def get_index_trend(
         cov_note += f" Available archive begins {avail_start.isoformat()}."
 
     latest_ret = all_rows[-1].retrieved_at.isoformat() if all_rows[-1].retrieved_at else None
-    src_set = sorted({str(r.source or "yfinance") for r in sliced}) or ["yfinance"]
+    src_set = sorted({str(r.source or "Source unavailable") for r in sliced}) or ["Source unavailable"]
 
     return {
         "symbol": sym_clean,

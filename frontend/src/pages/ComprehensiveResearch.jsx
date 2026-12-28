@@ -105,6 +105,7 @@ export function ComprehensiveResearch() {
   const [loading, setLoading] = useState(false);
   const [isStarting, setIsStarting] = useState(false);
   const [downloadingPdf, setDownloadingPdf] = useState(false);
+  const [showReportGuide, setShowReportGuide] = useState(false);
   const [error, setError] = useState(null);
   const resolveSeqRef = useRef(0);
   const fetchSeqRef = useRef(0);
@@ -696,13 +697,50 @@ export function ComprehensiveResearch() {
           </div>
         </div>
 
-        {/* Beginner Report Reading Guide */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-          <ProgressiveDisclosureCard guidance={PAGE_GUIDANCE.comprehensive} compact />
-          <TopicExplorerStrip
-            topicIds={['roe', 'rsi', 'sentiment_score', 'risk_classification']}
-            heading="How to Read This Report"
-          />
+        {/* Collapsible Report Reading Guide (Collapsed by Default to Prioritize Executive Findings) */}
+        <div
+          style={{
+            backgroundColor: '#F8FAFC',
+            border: '1px solid var(--color-border)',
+            borderRadius: '6px',
+            padding: showReportGuide ? '10px 14px' : '7px 14px',
+          }}
+        >
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+            <span style={{ fontSize: '12px', fontWeight: 600, color: '#182B42' }}>
+              Report Guide &amp; Reading Order
+            </span>
+            <button
+              type="button"
+              aria-expanded={showReportGuide}
+              onClick={() => setShowReportGuide((prev) => !prev)}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '4px',
+                padding: '3px 9px',
+                borderRadius: '4px',
+                border: '1px solid #CBD5E1',
+                backgroundColor: '#FFFFFF',
+                color: '#285B9E',
+                fontSize: '11px',
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              <span>{showReportGuide ? 'Hide Guide' : 'Show Guide'}</span>
+              {showReportGuide ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
+            </button>
+          </div>
+          {showReportGuide && (
+            <div style={{ marginTop: '10px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              <ProgressiveDisclosureCard guidance={PAGE_GUIDANCE.comprehensive} defaultExpanded={true} compact />
+              <TopicExplorerStrip
+                topicIds={['roe', 'rsi', 'sentiment_score', 'risk_classification']}
+                heading="How to Read This Report"
+              />
+            </div>
+          )}
         </div>
 
         {wfStatus === 'PARTIAL' && workflow?.is_report_persisted && (
@@ -953,61 +991,6 @@ export function ComprehensiveResearch() {
         {/* Consolidated Report Sections (Clean 11-Section Institutional Hierarchy) */}
         {report && (
           <>
-            {/* Compact Start Here Orientation Panel Above Section Navigation (HARD-08) */}
-            <section
-              id="section-start-here"
-              aria-labelledby="start-here-heading"
-              className="enterprise-card"
-              style={{ marginBottom: 0, backgroundColor: '#FAFCFE', borderLeft: '4px solid var(--color-primary)', padding: '14px 18px' }}
-            >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '10px' }}>
-                <div id="start-here-heading" style={{ fontSize: '14px', fontWeight: 700, color: '#182B42' }}>
-                  Start Here — Understanding Your Research
-                </div>
-                <AskCopilotButton
-                  label="How should I understand this research report?"
-                  metricLabel="Understanding Research Report"
-                  prompt={`How should I read report ${workflow?.workflow_id || ''} for ${activeStock?.ticker || 'this company'}, including the role of each agent and what limitations to verify first?`}
-                  contextOverrides={{ metricId: 'report_orientation', workflowId: workflow?.workflow_id || null, isHistorical: true }}
-                  compact
-                />
-              </div>
-
-              <p style={{ fontSize: '12px', color: 'var(--color-text-secondary)', lineHeight: 1.5, marginBottom: '10px' }}>
-                <strong>Role Summary:</strong> The <strong>Fundamental Agent</strong> checks financial statements &amp; valuation ratios; the <strong>Technical Agent</strong> tracks price trends &amp; momentum; the <strong>News and Sentiment Agent</strong> scores headline tone &amp; corporate events; the <strong>Risk Agent</strong> measures historical downside &amp; cross-agent divergences; and the <strong>LangGraph Supervisor</strong> consolidates those specialist findings to highlight agreement, disagreement, and data limitations (without independently guaranteeing correctness).
-              </p>
-
-              <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '6px', fontSize: '11.5px' }}>
-                <span style={{ fontWeight: 700, color: '#182B42', marginRight: '2px' }}>Suggested Reading Order:</span>
-                {[
-                  { step: '1. Consolidated overview', id: 'section-executive-brief' },
-                  { step: '2. Business performance', id: 'specialist-card-FUNDAMENTAL', expand: 'FUNDAMENTAL' },
-                  { step: '3. Market trends', id: 'specialist-card-TECHNICAL', expand: 'TECHNICAL' },
-                  { step: '4. News and sentiment', id: 'specialist-card-NEWS_SENTIMENT', expand: 'NEWS_SENTIMENT' },
-                  { step: '5. Risk assessment', id: 'specialist-card-RISK', expand: 'RISK' },
-                  { step: '6. Evidence and limitations', id: 'section-evidence-centre' },
-                ].map((item) => (
-                  <button
-                    key={item.step}
-                    type="button"
-                    onClick={() => jumpToSection(item.id, item.expand || null)}
-                    style={{
-                      background: '#FFFFFF',
-                      border: '1px solid #CBD5E1',
-                      borderRadius: '4px',
-                      padding: '3px 8px',
-                      fontSize: '11px',
-                      fontWeight: 600,
-                      color: '#285B9E',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    {item.step}
-                  </button>
-                ))}
-              </div>
-            </section>
-
             {/* Sticky Section Navigation Bar */}
             <div
               style={{

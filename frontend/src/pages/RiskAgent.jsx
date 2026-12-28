@@ -156,7 +156,7 @@ export function RiskAgent() {
               persistedAt={data.persisted_at}
             />
 
-            {/* Beginner Downside Risk Guide */}
+            {/* Collapsible Downside Risk Guide & Statistical Orientation */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
               <ProgressiveDisclosureCard guidance={PAGE_GUIDANCE.risk} compact />
               <TopicExplorerStrip
@@ -165,20 +165,18 @@ export function RiskAgent() {
               />
             </div>
 
-            {/* Plain-English Risk Orientation Before Quantitative Grid (HARD-07B / W2-QA-02) */}
             {(() => {
               const mddCalc = computeHypotheticalDrawdownExample(quant.max_drawdown_pct, 10000);
               return (
-                <section
-                  aria-labelledby="risk-plain-guide-heading"
+                <details
                   className="enterprise-card"
-                  style={{ marginBottom: 0, backgroundColor: '#FAFCFE', borderLeft: '4px solid var(--color-primary)' }}
+                  style={{ marginBottom: 0, backgroundColor: '#FAFCFE', borderLeft: '4px solid var(--color-primary)', padding: '9px 14px' }}
                 >
-                  <div className="card-header" style={{ flexWrap: 'wrap', gap: '10px' }}>
-                    <div className="card-title" id="risk-plain-guide-heading">
-                      <Info size={16} color="var(--color-primary)" />
-                      <span>Understanding Risk Before Reading Statistics</span>
-                    </div>
+                  <summary style={{ cursor: 'pointer', fontSize: '12px', fontWeight: 600, color: '#182B42', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                      <Info size={14} color="var(--color-primary)" />
+                      <span>Understanding Risk Before Reading Statistics (Click to Expand Illustration &amp; Caveats)</span>
+                    </span>
                     <AskCopilotButton
                       label="Why does this risk matter?"
                       metricLabel="Risk Meaning & Limitations"
@@ -186,9 +184,9 @@ export function RiskAgent() {
                       contextOverrides={{ metricId: 'risk_score' }}
                       compact
                     />
-                  </div>
+                  </summary>
 
-                  <p style={{ fontSize: '13px', color: 'var(--color-text-primary)', lineHeight: 1.55, marginBottom: '12px' }}>
+                  <p style={{ fontSize: '12.5px', color: 'var(--color-text-primary)', lineHeight: 1.55, margin: '10px 0 12px' }}>
                     Risk describes uncertainty and potential downside. Historical risk measurements help you understand past market behaviour but cannot predict every future loss.{' '}
                     <strong>
                       The {report.risk_level || 'current'} risk rating ({report.risk_score != null ? `${report.risk_score}/100` : 'Not Available'}) is a methodology-based assessment combining volatility, historical drawdown, leverage thresholds, and peer signals—not a probability of losing money.
@@ -231,7 +229,7 @@ export function RiskAgent() {
                       </div>
                     </div>
                   </div>
-                </section>
+                </details>
               );
             })()}
 

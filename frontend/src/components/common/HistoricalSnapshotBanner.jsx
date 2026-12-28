@@ -22,9 +22,9 @@ export function HistoricalSnapshotBanner({
       {isHistorical && (
         <div
           style={{
-            padding: '12px 16px',
-            backgroundColor: '#FFFBEB',
-            border: '1px solid #FDE68A',
+            padding: '10px 14px',
+            backgroundColor: '#F8FAFC',
+            border: '1px solid var(--color-border)',
             borderRadius: 'var(--radius-xs)',
             display: 'flex',
             justifyContent: 'space-between',
@@ -34,12 +34,12 @@ export function HistoricalSnapshotBanner({
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <History size={18} color="#B45309" style={{ flexShrink: 0 }} />
+            <History size={16} color="var(--color-primary)" style={{ flexShrink: 0 }} />
             <div>
-              <div style={{ fontSize: '13px', fontWeight: 700, color: '#92400E' }}>
+              <div style={{ fontSize: '12.5px', fontWeight: 700, color: 'var(--color-text-primary)' }}>
                 Historical Research Snapshot {resultId ? `(Result #${resultId})` : ''}
               </div>
-              <div style={{ fontSize: '12px', color: '#78350F', marginTop: '2px' }}>
+              <div style={{ fontSize: '11.5px', color: 'var(--color-text-secondary)', marginTop: '2px' }}>
                 Original Analysis Date: <strong>{persistedDate}</strong>
                 {data.analysis_period ? ` • Period: ${String(data.analysis_period).toUpperCase()}` : ''}
                 {data.methodology_version ? ` • Methodology: ${data.methodology_version}` : ' • Methodology: Legacy Pre-Versioned Snapshot'}
