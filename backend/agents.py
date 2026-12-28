@@ -371,7 +371,6 @@ def _is_relevant(text: str, keywords: set) -> bool:
 
 
 def run_news_agent(ticker_symbol: str):
-    raise RuntimeError("test: news API down")   # TEMPORARY
     raw_news = yf.Ticker(ticker_symbol).news or []
     if not raw_news:
         raise RuntimeError("No news returned by provider")
