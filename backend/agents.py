@@ -254,7 +254,7 @@ def run_technical_agent(df: pd.DataFrame):
     macd_hist = macd - macd_signal
 
     vol_annual = float(returns.std() * np.sqrt(252) * 100)
-    cum = (1 + returns).cumprod()
+    cum = (1 + close.pct_change().fillna(0)).cumprod()
     max_dd = float(((cum - cum.cummax()) / cum.cummax()).min() * 100)
 
     def safe_last(series):
@@ -344,7 +344,10 @@ NEG_WORDS = {
     "losses", "miss", "misses", "missed", "decline", "declines", "cut", "cuts", "plunge",
     "plunges", "downgrade", "downgraded", "fraud", "slump", "slumps",
     "sluggish", "weak", "weakens", "slows", "slowdown", "warning",
+
+    "concern", "concerns", "sold", "weighing",
 }
+
 NAME_NOISE = {"limited", "ltd", "inc", "corp", "corporation", "co", "company", "plc"}
 
 
