@@ -692,3 +692,12 @@ def db_schema(db: Session = Depends(get_db), user: User = Depends(current_user))
 @app.get("/api/validation/demo")
 def validation_demo():
     return {"rows": SAMPLE_ROWS, "report": validate_ohlcv(SAMPLE_ROWS)}
+
+from agents import get_peer_comparison
+
+@app.get("/api/peers/{ticker}")
+def peers_endpoint(ticker: str, market: str = "NSE"):
+    try:
+        return {"ticker": ticker.upper(), "market": market.upper(), "peers": get_peer_comparison(ticker, market)}
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc))

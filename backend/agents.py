@@ -485,3 +485,63 @@ def run_risk_agent(technical_res: dict, news_res: dict):
         ],
         "limitations": ["Risk metrics are historical; scenarios are illustrative, not forecasts."],
     }
+
+# ======================= Peer Comparison (NEW) =======================
+PEERS = {
+    "INFY": ["TCS", "HCLTECH", "WIPRO"],
+    "TCS": ["INFY", "HCLTECH", "WIPRO"],
+    "HCLTECH": ["TCS", "INFY", "WIPRO"],
+    "WIPRO": ["TCS", "INFY", "HCLTECH"],
+    "RELIANCE": ["TCS", "HDFCBANK", "ICICIBANK"],
+    "AAPL": ["MSFT", "GOOGL", "AMZN"],
+    "MSFT": ["AAPL", "GOOGL", "NVDA"],
+    "GOOGL": ["MSFT", "META", "AMZN"],
+}
+
+
+def get_peer_comparison(ticker_symbol: str, market: str = "NSE"):
+    """Fetch key valuation & profitability ratios for a stock and its peers."""
+    base = ticker_symbol.split(".")[0].upper()
+    peers = PEERS.get(base, [])
+    symbols = [base] + peers
+    rows = []
+
+    for sym in symbols:
+        yf_sym = f"{sym}.NS" if market.upper() == "NSE" and not sym.endswith(".NS") else sym
+        try:
+            info = yf.Ticker(yf_sym).info or {}
+            pe = round(info["trailingPE"], 2) if info.get("trailingPE") is not None else None
+            pb = round(info["priceToBook"], 2) if info.get("priceToBook") is not None else None
+            roe = round(info["returnOnEquity"] * 100, 2) if info.get("returnOnEquity") is not None else None
+            margin = round(info["profitMargins"] * 100, 2) if info.get("profitMargins") is not None else None
+            dte = round(info["debtToEquity"] / 100, 2) if info.get("debtToEquity") is not None else None
+            rev_g = round(info["revenueGrowth"] * 100, 2) if info.get("revenueGrowth") is not None else None
+
+            # Simple composite score for peer ranking
+            score = 0
+            if roe is not None and roe > 20: score += 2
+            elif roe is not None and roe > 12: score += 1
+            if margin is not None and margin > 15: score += 2
+            elif margin is not None and margin > 10: score += 1
+            if rev_g is not None and rev_g > 0: score += 1
+            if pe is not None and pe < 25: score += 1
+
+            rows.append({
+                "company": info.get("shortName") or sym,
+                "ticker": sym,
+                "pe_ratio": pe,
+                "pb_ratio": pb,
+                "roe_pct": roe,
+                "net_margin_pct": margin,
+                "debt_to_equity": dte,
+                "rev_growth_pct": rev_g,
+                "score": score,
+                "is_target": sym == base,
+            })
+        except Exception:
+            continue
+
+    rows.sort(key=lambda x: x["score"], reverse=True)
+    for idx, row in enumerate(rows, start=1):
+        row["rank"] = idx
+    return rows
