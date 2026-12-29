@@ -35,6 +35,7 @@ const CSS = `
 .dx th,.dx td{padding:9px;text-align:right;border-bottom:1px solid var(--line)}
 .dx th{position:sticky;top:0;background:var(--card);color:var(--muted)}
 .dx th:first-child,.dx td:first-child{text-align:left}
+.dx tr.target-row td{background:#1677ff1c;font-weight:700}
 @media(max-width:900px){.dx .layout{grid-template-columns:minmax(0,1fr)}}
 `;
 
@@ -138,6 +139,7 @@ export default function Dashboard({ user, onLogout }) {
   const [period, setPeriod] = useState(localStorage.getItem(`period:${email}`) || '1y');
   const [tab, setTab] = useState('market');
   const [result, setResult] = useState(null);
+  const [peers, setPeers] = useState([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [history, setHistory] = useState([]);
@@ -170,9 +172,14 @@ export default function Dashboard({ user, onLogout }) {
 
   async function run(t = ticker, m = market, p = period) {
     if (!t.trim() || busy) return;
-    setTicker(t); setMarket(m); setPeriod(p); setQuery(''); setBusy(true); setError('');
+    setTicker(t); setMarket(m); setPeriod(p); setQuery(''); setBusy(true); setError(''); setPeers([]);
     try {
-      setResult(await api('/research', token, 'POST', { ticker: t.trim(), market: m, period: p }));
+      const data = await api('/research', token, 'POST', { ticker: t.trim(), market: m, period: p });
+      setResult(data);
+      // Optional Peer Comparison fetch (fails silently if endpoint is not added yet)
+      api(`/peers/${encodeURIComponent(data.ticker)}?market=${encodeURIComponent(data.market)}`, token)
+        .then((res) => setPeers(res?.peers || []))
+        .catch(() => setPeers([]));
       refresh();
     } catch (e) {
       setResult(null);
@@ -180,23 +187,23 @@ export default function Dashboard({ user, onLogout }) {
     }
     setBusy(false);
   }
-  async function submit() {
-  const q = ticker.trim();
-  if (!q) return;
-  setError('');
-  try {
-    const found = await api(`/universe?q=${encodeURIComponent(q)}`, token);
-    const Q = q.toUpperCase();
-    const hit = found.find((s) => s.ticker === Q && s.market === market)
-      || found.find((s) => s.market === market)
-      || found[0];
-    if (hit) run(hit.ticker, hit.market);
-    else setError(`"${q}" naam ki koi listed company nahi mili. Spelling ya poora naam try karo.`);
-  } catch (e) {
-    setError(e.message);
-  }
-}
 
+  async function submit() {
+    const q = ticker.trim();
+    if (!q) return;
+    setError('');
+    try {
+      const found = await api(`/universe?q=${encodeURIComponent(q)}`, token);
+      const Q = q.toUpperCase();
+      const hit = found.find((s) => s.ticker === Q && s.market === market)
+        || found.find((s) => s.market === market)
+        || found[0];
+      if (hit) run(hit.ticker, hit.market);
+      else setError(`"${q}" naam ki koi listed company nahi mili. Spelling ya poora naam try karo.`);
+    } catch (e) {
+      setError(e.message);
+    }
+  }
 
   const updateList = (path, method, body) => api(path, token, method, body).then(refresh).catch((e) => setError(e.message));
 
@@ -211,6 +218,18 @@ export default function Dashboard({ user, onLogout }) {
   const maxVol = Math.max(...rows.map((r) => r.volume), 1);
   const active = AGENTS.find((a) => a[0] === tab);
   const vars = Object.fromEntries(Object.entries(T).map(([k, v]) => [`--${k}`, v]));
+
+  // 1-Sigma 1-Month Forward Scenario calculation for Risk tab
+  const volAnnual = Number(agents?.risk?.metrics?.['volatility annual pct'] ?? 0);
+  const monthlySigma = volAnnual > 0 ? volAnnual / 100 / Math.sqrt(12) : 0;
+  const lowBand = last && monthlySigma > 0 ? last.close * (1 - monthlySigma) : null;
+  const highBand = last && monthlySigma > 0 ? last.close * (1 + monthlySigma) : null;
+
+  // News Sentiment breakdown counts
+  const newsArticles = agents?.news?.articles || [];
+  const posCount = newsArticles.filter((a) => String(a.sentiment).toLowerCase() === 'positive').length;
+  const negCount = newsArticles.filter((a) => String(a.sentiment).toLowerCase() === 'negative').length;
+  const neuCount = newsArticles.filter((a) => String(a.sentiment).toLowerCase() === 'neutral').length;
 
   return (
     <div className="dx" style={vars}>
@@ -343,7 +362,57 @@ export default function Dashboard({ user, onLogout }) {
             </>
           )}
 
+          {/* News Sentiment Count Breakdown (NEW) */}
+          {result && tab === 'news' && newsArticles.length > 0 && (
+            <div className="grid">
+              <div className="card"><b>{newsArticles.length}</b><small>Articles Evaluated</small></div>
+              <div className="card" style={{ borderColor: 'var(--green)' }}><b style={{ color: 'var(--green)' }}>{posCount}</b><small>Positive</small></div>
+              <div className="card" style={{ borderColor: 'var(--red)' }}><b style={{ color: 'var(--red)' }}>{negCount}</b><small>Negative</small></div>
+              <div className="card" style={{ borderColor: 'var(--amber)' }}><b style={{ color: 'var(--amber)' }}>{neuCount}</b><small>Neutral</small></div>
+            </div>
+          )}
+
+          {/* 1-Sigma Forward Scenario Projection (NEW) */}
+          {result && tab === 'risk' && lowBand !== null && highBand !== null && (
+            <div className="card" style={{ borderColor: 'var(--amber)' }}>
+              <h3>📈 1-Sigma Forward Scenario Projection (1 Month)</h3>
+              <div className="grid">
+                <div className="card"><b>{cur}{fmt(lowBand)}</b><small>Bearish Scenario (-1σ)</small></div>
+                <div className="card"><b>{cur}{fmt(last.close)}</b><small>Base Case (Current)</small></div>
+                <div className="card"><b>{cur}{fmt(highBand)}</b><small>Bullish Scenario (+1σ)</small></div>
+                <div className="card"><b>{volAnnual.toFixed(2)}%</b><small>Annualized Volatility</small></div>
+              </div>
+            </div>
+          )}
+
           {result && active && agents[tab] && <AgentCard title={active[1]} color={active[2]} agent={agents[tab]} full />}
+
+          {/* Peer Benchmark Comparison Matrix (NEW) */}
+          {result && tab === 'fundamental' && peers.length > 0 && (
+            <div className="card table">
+              <h3>Peer Benchmark Comparison Matrix</h3>
+              <table>
+                <thead>
+                  <tr>{['Rank', 'Ticker', 'P/E', 'P/B', 'ROE %', 'Net Margin %', 'D/E', 'Rev Growth %'].map((h) => <th key={h}>{h}</th>)}</tr>
+                </thead>
+                <tbody>
+                  {peers.map((p) => (
+                    <tr key={p.ticker} className={p.is_target ? 'target-row' : ''}>
+                      <td>#{p.rank}</td>
+                      <td>{p.ticker}</td>
+                      <td>{p.pe_ratio ?? 'N/A'}</td>
+                      <td>{p.pb_ratio ?? 'N/A'}</td>
+                      <td>{p.roe_pct ?? 'N/A'}</td>
+                      <td>{p.net_margin_pct ?? 'N/A'}</td>
+                      <td>{p.debt_to_equity ?? 'N/A'}</td>
+                      <td>{p.rev_growth_pct ?? 'N/A'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
           {tab === 'technical' && charts && (
             <>
               <Chart title="Price and moving averages" dates={charts.dates} lines={[['Close', charts.close, 'var(--blue)'], ['SMA 20', charts.sma20, 'var(--amber)'], ['SMA 50', charts.sma50, 'var(--green)'], ['EMA 12', charts.ema12, 'var(--red)']]} />
