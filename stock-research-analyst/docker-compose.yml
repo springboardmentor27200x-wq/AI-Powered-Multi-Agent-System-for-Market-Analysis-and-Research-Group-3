@@ -1,0 +1,42 @@
+# Full local stack: MongoDB + backend + frontend (built and served by nginx, which also proxies /api to
+# the backend - see frontend/nginx.conf). This is the "everything in Docker" path.
+#
+# For day-to-day frontend development with hot reload, it is faster to leave this file running just
+# `mongo` and `backend` (docker compose up mongo backend) and run `npm run dev` in ./frontend instead.
+#
+# For MongoDB Atlas instead of the local `mongo` service, remove it below and put your Atlas URI in
+# backend/.env or the MONGODB_URI variable here.
+services:
+  mongo:
+    image: mongo:7
+    ports: ["27017:27017"]
+    volumes: [mongodata:/data/db]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    environment:
+      MONGODB_URI: mongodb://mongo:27017
+      MONGODB_DB: stock_research
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in your shell or a .env file next to this file}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}   # the frontend's own origin; see MILESTONE4.md for production
+      NEWS_API_KEY: ${NEWS_API_KEY:-}   # optional; without it the news agent reports 'unavailable'
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}   # optional; without it the summary is rule-based
+      ANTHROPIC_INPUT_COST_PER_MTOK: ${ANTHROPIC_INPUT_COST_PER_MTOK:-0}    # optional; for the cost estimate on the Evaluation page
+      ANTHROPIC_OUTPUT_COST_PER_MTOK: ${ANTHROPIC_OUTPUT_COST_PER_MTOK:-0}
+    ports: ["8000:8000"]
+    depends_on:
+      mongo: { condition: service_healthy }
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    ports: ["8080:80"]
+    depends_on: [backend]
+    restart: unless-stopped
+
+volumes:
+  mongodata:

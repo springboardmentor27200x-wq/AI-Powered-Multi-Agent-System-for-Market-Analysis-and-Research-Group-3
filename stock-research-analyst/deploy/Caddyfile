@@ -1,0 +1,19 @@
+# Example reverse proxy for a real deployment with a domain and automatic HTTPS (Let's Encrypt).
+# This is a standalone Caddy container placed in front of the `frontend` container from
+# docker-compose.yml, so `frontend` (nginx) still serves the static app and still proxies /api to
+# `backend` itself; Caddy's only job here is TLS termination and the public-facing port.
+# Untested in this environment (no network/domain available here) - test it against your real domain.
+#
+# Usage: docker compose -f docker-compose.yml -f deploy/docker-compose.https.yml up -d
+{
+    email you@example.com   # required by Let's Encrypt for renewal notices
+}
+
+your-domain.example.com {
+    reverse_proxy frontend:80
+    encode gzip
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Content-Type-Options "nosniff"
+    }
+}

@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --color-canvas: #080f1c; --color-ink: #eaf1fa; --color-line: #23334a;
+  --color-navy: #00d6a0; --color-navy-hover: #00c98d;
+  --color-accent: #16b8d4; --color-accent-soft: #0e2f36;
+  --color-muted: #91a0b5; --color-faint: #7d8da6;
+  --color-gain: #00c98d; --color-gain-soft: #103b35;
+  --color-loss: #f0445e; --color-loss-soft: #3b1a29;
+  --color-warn: #fbbf24; --color-warn-soft: #3a2f18;
+  --shadow-card: 0 4px 16px rgba(0, 0, 0, .18);
+}
+
+:root { color-scheme: dark; }
+body { margin: 0; background: var(--color-canvas); color: var(--color-ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+.num { font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+main { min-height: 70vh; }
+.bg-white { background-color: #101b2c; }
+.bg-navy { color: #04130f; }
+main section.rounded-xl, main .rounded-xl.border { border-radius: 8px; }
+.side, .app-top { background: #0b1424; }
+.app-top { border-bottom: 1px solid var(--color-line); }
+.market-status { color: var(--color-muted); }
+.tab { color: var(--color-muted); }
+.tab:hover { color: var(--color-ink); background: #142238; }
+.tab[aria-current="page"] { color: var(--color-accent); background: #142238; }
+tbody tr:hover { background: #142238; }
+a, button { transition: color .15s, background-color .15s, border-color .15s; }
+.page { animation: in .2s ease; }
+@keyframes in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .page { animation: none; } }
+
+@media print {
+  :root { color-scheme: light; --color-ink: #101828; --color-muted: #475467; --color-line: #d0d5dd; --color-canvas: #fff; }
+  .no-print, .modebar-container { display: none !important; }
+  .bg-white { background: #fff; }
+  .lg\:pl-52 { padding-left: 0 !important; }
+  main::before { content: "MarketPulse research"; display: block; font-weight: 700; margin-bottom: 8px; }
+}

@@ -1,0 +1,16 @@
+fastapi>=0.115
+uvicorn[standard]>=0.30
+pydantic>=2.7
+pydantic-settings>=2.3
+pymongo>=4.8
+PyJWT>=2.8
+pandas>=2.2
+numpy>=1.26
+yfinance>=0.2.54
+python-dotenv>=1.0
+httpx>=0.27
+langgraph>=0.2.50
+anthropic>=0.40   # optional: only used when ANTHROPIC_API_KEY is set
+# testing
+pytest>=8.0
+mongomock>=4.1
