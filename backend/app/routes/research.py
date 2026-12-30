@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session, joinedload
 
 from app.analysis.supervisor import run_supervised_research
-from app.db.models import ResearchTask, User
+from app.db.models import ActivityEvent, ResearchTask, User
 from app.dependencies import get_current_user, get_db
 from app.schemas.research import ResearchTaskCreate, ResearchTaskOut
 
@@ -15,7 +15,15 @@ def create_research_task(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    return run_supervised_research(db, current_user, request)
+    result = run_supervised_research(db, current_user, request)
+    db.add(ActivityEvent(
+        user_id=current_user.id,
+        event_type="stock_analysis",
+        target=request.symbol,
+        status="success" if result.status == "completed" else "failed",
+    ))
+    db.commit()
+    return result
 
 
 @router.get("/tasks", response_model=list[ResearchTaskOut])

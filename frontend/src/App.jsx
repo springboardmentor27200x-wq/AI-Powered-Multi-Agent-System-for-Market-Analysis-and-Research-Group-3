@@ -1,11 +1,14 @@
 import { Component, lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import './App.css';
 import { formatChangePercent } from './utils/formatters.js';
 
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8010').replace(/\/$/, '');
+const API_BASE_URL = (
+  import.meta.env.VITE_API_BASE_URL ?? (import.meta.env.DEV ? 'http://localhost:8010' : '')
+).replace(/\/$/, '');
 const PriceChart = lazy(() => import('./components/PriceChart.jsx'));
 const AnalysisCharts = lazy(() => import('./components/AnalysisCharts.jsx'));
+const AdminPanel = lazy(() => import('./components/AdminPanel.jsx'));
 const FIRST_HISTORY_YEAR = 2010;
 const CURRENT_YEAR = new Date().getFullYear();
 const AVAILABLE_YEARS = Array.from(
@@ -150,11 +153,13 @@ function getStockCurrency(stock) {
 
 function App() {
   const [token, setToken] = useState(localStorage.getItem('token') || '');
+  const [adminToken, setAdminToken] = useState(localStorage.getItem('admin_token') || '');
   const [theme, setTheme] = useState(localStorage.getItem('theme') || 'light');
 
   const toggleTheme = () => {
     setTheme((current) => {
-      const next = current === 'light' ? 'dark' : 'light';
+      const themes = ['light', 'dark', 'royal'];
+      const next = themes[(themes.indexOf(current) + 1) % themes.length];
       localStorage.setItem('theme', next);
       return next;
     });
@@ -166,8 +171,24 @@ function App() {
   };
 
   const handleLogout = () => {
+    const activeToken = localStorage.getItem('token');
+    if (activeToken) {
+      void fetch(`${API_BASE_URL}/auth/logout`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${activeToken}` },
+      }).catch((error) => console.warn('Unable to record user logout', error));
+    }
     setToken('');
     localStorage.removeItem('token');
+    Object.keys(localStorage).filter((key) => key.startsWith('user_')).forEach((key) => localStorage.removeItem(key));
+    window.location.replace('/login');
+  };
+
+  const handleAdminLogout = () => {
+    setAdminToken('');
+    localStorage.removeItem('admin_token');
+    Object.keys(localStorage).filter((key) => key.startsWith('admin_')).forEach((key) => localStorage.removeItem(key));
+    window.location.replace('/login');
   };
 
   return (
@@ -177,7 +198,18 @@ function App() {
         <Routes>
           <Route
             path="/login"
-            element={<AuthPage onLogin={handleLogin} token={token} theme={theme} onToggleTheme={toggleTheme} />}
+            element={
+              <AuthPage
+                onLogin={handleLogin}
+                onAdminLogin={(newToken) => {
+                  setAdminToken(newToken);
+                  localStorage.setItem('admin_token', newToken);
+                }}
+                token={token}
+                theme={theme}
+                onToggleTheme={toggleTheme}
+              />
+            }
           />
           <Route
             path="/dashboard"
@@ -188,6 +220,24 @@ function App() {
                 <Navigate to="/login" replace />
               )
             }
+          />
+          <Route
+            path="/admin/login"
+            element={<Navigate to="/login?mode=admin" replace />}
+          />
+          <Route
+            path="/admin/*"
+            element={adminToken ? (
+              <AdminPanel
+                apiBaseUrl={API_BASE_URL}
+                token={adminToken}
+                theme={theme}
+                onToggleTheme={toggleTheme}
+                onLogout={handleAdminLogout}
+              />
+            ) : (
+              <Navigate to="/admin/login" replace />
+            )}
           />
           <Route path="*" element={<Navigate to={token ? '/dashboard' : '/login'} replace />} />
         </Routes>
@@ -224,11 +274,16 @@ class AppErrorBoundary extends Component {
   }
 }
 
-function AuthPage({ onLogin, token, theme, onToggleTheme }) {
-  const [isRegistering, setIsRegistering] = useState(false);
+function AuthPage({ onLogin, onAdminLogin, token, theme, onToggleTheme }) {
+  const navigate = useNavigate();
+  const [authMode, setAuthMode] = useState(
+    new URLSearchParams(window.location.search).get('mode') === 'admin' ? 'admin' : 'user',
+  );
   const [form, setForm] = useState({ email: '', username: '', password: '' });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const isRegistering = authMode === 'register';
+  const isAdmin = authMode === 'admin';
 
   if (token) {
     return <Navigate to="/dashboard" replace />;
@@ -245,7 +300,7 @@ function AuthPage({ onLogin, token, theme, onToggleTheme }) {
     setError('');
 
     try {
-      const endpoint = isRegistering ? '/auth/register' : '/auth/login';
+      const endpoint = isRegistering ? '/auth/register' : isAdmin ? '/admin/login' : '/auth/login';
       const payload = isRegistering
         ? form
         : { username: form.username, password: form.password };
@@ -262,9 +317,12 @@ function AuthPage({ onLogin, token, theme, onToggleTheme }) {
       }
 
       if (isRegistering) {
-        setIsRegistering(false);
+        setAuthMode('user');
         setForm({ email: '', username: '', password: '' });
         setError('Registration successful. Please sign in.');
+      } else if (isAdmin) {
+        onAdminLogin(data.access_token);
+        navigate('/admin', { replace: true });
       } else {
         onLogin(data.access_token);
       }
@@ -284,7 +342,46 @@ function AuthPage({ onLogin, token, theme, onToggleTheme }) {
           <span className="pill brand-logo">EQUISENSE <b>AI</b></span>
           <h1>Intelligence Behind Every Investment</h1>
           <p className="brand-category">AI-Powered Financial Research Platform</p>
-          <p>{isRegistering ? 'Create an account to start researching.' : 'Sign in to continue to your financial research workspace.'}</p>
+          <p>
+            {isRegistering
+              ? 'Create an account to start researching.'
+              : isAdmin
+                ? 'Secure administrator access to platform management.'
+                : 'Sign in to continue to your financial research workspace.'}
+          </p>
+        </div>
+
+        <div className="auth-mode-switch" role="tablist" aria-label="Authentication mode">
+          <button
+            type="button"
+            className={authMode === 'user' ? 'active' : ''}
+            onClick={() => {
+              setAuthMode('user');
+              setError('');
+            }}
+          >
+            User
+          </button>
+          <button
+            type="button"
+            className={authMode === 'admin' ? 'active' : ''}
+            onClick={() => {
+              setAuthMode('admin');
+              setError('');
+            }}
+          >
+            Administrator
+          </button>
+          <button
+            type="button"
+            className={authMode === 'register' ? 'active' : ''}
+            onClick={() => {
+              setAuthMode('register');
+              setError('');
+            }}
+          >
+            Register
+          </button>
         </div>
 
         <form onSubmit={handleSubmit} className="auth-form">
@@ -329,18 +426,13 @@ function AuthPage({ onLogin, token, theme, onToggleTheme }) {
           {error && <div className={isRegistering ? 'info-box' : 'error-box'}>{error}</div>}
 
           <button type="submit" disabled={loading}>
-            {loading ? (isRegistering ? 'Creating account...' : 'Signing in...') : isRegistering ? 'Register' : 'Login'}
-          </button>
-
-          <button
-            type="button"
-            className="secondary-button"
-            onClick={() => {
-              setIsRegistering((prev) => !prev);
-              setError('');
-            }}
-          >
-            {isRegistering ? 'Already have an account? Login' : 'Need an account? Register'}
+            {loading
+              ? (isRegistering ? 'Creating account...' : 'Signing in...')
+              : isRegistering
+                ? 'Register'
+                : isAdmin
+                  ? 'Login as Administrator'
+                  : 'Login'}
           </button>
         </form>
       </div>
@@ -393,7 +485,95 @@ function DashboardPage({ token, onLogout, theme, onToggleTheme }) {
   const [assistantInput, setAssistantInput] = useState('');
   const [assistantBusy, setAssistantBusy] = useState(false);
   const [assistantTurns, setAssistantTurns] = useState([]);
+  const [assistantPosition, setAssistantPosition] = useState(null);
+  const [assistantPanelPlacement, setAssistantPanelPlacement] = useState(null);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [activeNav, setActiveNav] = useState('dashboard');
+  const assistantWidgetRef = useRef(null);
+  const assistantWindowRef = useRef(null);
+  const assistantDragRef = useRef(null);
+  const assistantSuppressClickRef = useRef(false);
+  const assistantMenuClickRef = useRef(false);
+  const assistantMenuClickTimerRef = useRef(null);
   const assistantEndRef = useRef(null);
+
+  const handleAssistantPointerDown = (event) => {
+    if (event.button !== 0) return;
+    const clickedButton = event.target.closest?.('button');
+    if (clickedButton && clickedButton !== event.currentTarget) return;
+    const launcher = assistantWidgetRef.current?.querySelector('.assistant-launcher');
+    if (!launcher) return;
+    const rect = launcher.getBoundingClientRect();
+    assistantDragRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      left: rect.left,
+      top: rect.top,
+      moved: false,
+    };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+
+  const handleAssistantPointerMove = (event) => {
+    const drag = assistantDragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    const deltaX = event.clientX - drag.startX;
+    const deltaY = event.clientY - drag.startY;
+    if (!drag.moved && Math.hypot(deltaX, deltaY) < 5) return;
+    drag.moved = true;
+    const launcher = assistantWidgetRef.current?.querySelector('.assistant-launcher');
+    if (!launcher) return;
+    const launcherWidth = launcher.getBoundingClientRect().width;
+    const windowWidth = assistantWindowRef.current?.getBoundingClientRect().width || launcherWidth;
+    const minLeft = Math.max(8, assistantOpen ? windowWidth - launcherWidth + 8 : 8);
+    const maxLeft = Math.max(minLeft, window.innerWidth - launcherWidth - 8);
+    const maxTop = Math.max(8, window.innerHeight - launcher.getBoundingClientRect().height - 8);
+    setAssistantPosition({
+      left: Math.min(maxLeft, Math.max(minLeft, drag.left + deltaX)),
+      top: Math.min(maxTop, Math.max(8, drag.top + deltaY)),
+    });
+  };
+
+  const handleAssistantPointerEnd = (event) => {
+    const drag = assistantDragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    assistantDragRef.current = null;
+    if (drag.moved) {
+      assistantSuppressClickRef.current = true;
+      window.setTimeout(() => { assistantSuppressClickRef.current = false; }, 0);
+    }
+  };
+
+  useEffect(() => {
+    if (!assistantOpen) {
+      setAssistantPanelPlacement(null);
+      return undefined;
+    }
+    const updatePlacement = () => {
+      const launcher = assistantWidgetRef.current?.querySelector('.assistant-launcher');
+      if (!launcher) return;
+      const rect = launcher.getBoundingClientRect();
+      const spaceAbove = rect.top - 12;
+      const spaceBelow = window.innerHeight - rect.bottom - 12;
+      const opensDownward = spaceAbove < 360 && spaceBelow > spaceAbove;
+      const availableSpace = opensDownward ? spaceBelow : spaceAbove;
+      setAssistantPanelPlacement({
+        opensDownward,
+        maxHeight: Math.max(180, Math.min(640, availableSpace)),
+      });
+    };
+    updatePlacement();
+    window.addEventListener('resize', updatePlacement);
+    return () => window.removeEventListener('resize', updatePlacement);
+  }, [assistantOpen, assistantPosition]);
+
+  useEffect(() => () => {
+    if (assistantMenuClickTimerRef.current) {
+      window.clearTimeout(assistantMenuClickTimerRef.current);
+    }
+  }, []);
 
   const loadPersonalStocks = async () => {
     const headers = { Authorization: `Bearer ${token}` };
@@ -609,7 +789,14 @@ function DashboardPage({ token, onLogout, theme, onToggleTheme }) {
       `Directional reading: ${executive.directional_reading || 'Not classified'}`,
       `Agent data coverage: ${executive.evidence_coverage_percent ?? 'Unavailable'}%`,
       '', '## Executive summary', researchReport.executive_summary || 'Unavailable', '',
-      '## Agent findings', ...Object.values(executive.agent_summaries || {}).flatMap((agent) => [`### ${agent.name} · ${agent.execution_status}`, agent.summary, ...(agent.limitations || []).map((item) => `- Limitation: ${item}`), '']),
+      '## Agent findings', ...Object.values(executive.agent_summaries || {}).flatMap((agent) => [
+        `### ${agent.name} · ${agent.execution_status}`,
+        `Agent score: ${agent.score ?? 'Unavailable'}${agent.score != null ? `/100 · ${agent.score_label}` : ''}`,
+        agent.summary,
+        agent.score_basis ? `Score method: ${agent.score_basis}` : '',
+        ...(agent.limitations || []).map((item) => `- Limitation: ${item}`),
+        '',
+      ]),
       '## Key strengths', ...(executive.key_strengths || []).map((item) => `- ${item}`), '',
       '## Key risks and conflicts', ...(executive.key_risks_and_conflicts || []).map((item) => `- ${item}`), '',
       '## Conclusion', executive.conclusion || 'Unavailable', '',
@@ -715,7 +902,85 @@ function DashboardPage({ token, onLogout, theme, onToggleTheme }) {
   };
 
   return (
-    <div className="dashboard-shell">
+    <div className={`dashboard-shell${sidebarCollapsed ? ' nav-collapsed' : ''}`}>
+      <button
+        type="button"
+        className="mobile-nav-launcher"
+        onClick={() => setMobileSidebarOpen(true)}
+        aria-label="Open dashboard navigation"
+      >
+        ☰
+      </button>
+      {mobileSidebarOpen && <button className="dashboard-nav-backdrop" type="button" aria-label="Close dashboard navigation" onClick={() => setMobileSidebarOpen(false)} />}
+      <aside className={`dashboard-left-nav${sidebarCollapsed ? ' collapsed' : ''}${mobileSidebarOpen ? ' mobile-open' : ''}`} aria-label="Dashboard navigation">
+        <div className="dashboard-nav-brand">
+          <span className="dashboard-nav-logo">E</span>
+          <strong>EQUISENSE</strong>
+          <button type="button" className="dashboard-nav-collapse" onClick={() => setSidebarCollapsed((value) => !value)} aria-label={sidebarCollapsed ? 'Expand navigation' : 'Collapse navigation'}>{sidebarCollapsed ? '›' : '‹'}</button>
+        </div>
+        <nav>
+          {[
+            ['dashboard', 'Dashboard & Market', '▦', 'market-content'],
+            ['search', 'Stock Search', '⌕', 'stock-search'],
+            ['analysis', 'Analysis & AI Agents', '⌁', 'analysis-heading'],
+            ['news', 'News & Sentiment', '◉', 'company-news-heading'],
+            ['reports', 'Reports & History', '▤', 'research-report-heading'],
+            ['chatbot', 'AI Chatbot', '◎', 'assistant-launcher'],
+            ['account', 'My Activity & Account', '◴', 'personal-stocks'],
+          ].map(([id, label, icon, target]) => (
+            <button
+              type="button"
+              key={id}
+              className={activeNav === id ? 'active' : ''}
+              title={sidebarCollapsed ? label : undefined}
+              onClick={() => {
+                setActiveNav(id);
+                if (id === 'chatbot') {
+                  if (assistantMenuClickRef.current) {
+                    window.clearTimeout(assistantMenuClickTimerRef.current);
+                    assistantMenuClickRef.current = false;
+                    setAssistantOpen(false);
+                    setMobileSidebarOpen(false);
+                  } else {
+                    assistantMenuClickRef.current = true;
+                    setAssistantOpen(true);
+                    assistantMenuClickTimerRef.current = window.setTimeout(() => {
+                      assistantMenuClickRef.current = false;
+                      setMobileSidebarOpen(false);
+                    }, 600);
+                  }
+                } else {
+                  setMobileSidebarOpen(false);
+                }
+                const element = document.getElementById(target) || document.querySelector(`[aria-label="${target}"]`) || document.querySelector(`.${target}`);
+                if (id === 'account') {
+                  setPortfolioView('history');
+                  const dashboardContent = document.querySelector('.research-layout');
+                  const topbar = document.querySelector('.topbar');
+                  if (dashboardContent) {
+                    const top = window.scrollY + dashboardContent.getBoundingClientRect().top - (topbar?.getBoundingClientRect().height || 0) - 12;
+                    window.scrollTo({ top, behavior: 'smooth' });
+                  }
+                } else if (id !== 'chatbot') {
+                  element?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+              }}
+              onDoubleClick={id === 'chatbot' ? () => {
+                window.clearTimeout(assistantMenuClickTimerRef.current);
+                assistantMenuClickRef.current = false;
+                setAssistantOpen(false);
+                setMobileSidebarOpen(false);
+              } : undefined}
+            >
+              <span className="dashboard-nav-icon" aria-hidden="true">{icon}</span>
+              <span className="dashboard-nav-label">{label}</span>
+            </button>
+          ))}
+        </nav>
+        <button type="button" className="dashboard-nav-logout" onClick={onLogout} title={sidebarCollapsed ? 'Logout' : undefined}>
+          <span aria-hidden="true">↪</span><span className="dashboard-nav-label">Logout</span>
+        </button>
+      </aside>
       <div className="dashboard-hero">
         <img
           className="dashboard-banner"
@@ -727,7 +992,7 @@ function DashboardPage({ token, onLogout, theme, onToggleTheme }) {
           <span className="scroll-cue-arrow" aria-hidden="true">⌄</span>
         </a>
       </div>
-      <header className="topbar">
+      <header className="topbar" id="topbar-profile">
         <div className="topbar-brand-group">
           <div className="topbar-brand-copy">
           <p className="eyebrow">AI-Powered Financial Research Platform</p>
@@ -763,6 +1028,52 @@ function DashboardPage({ token, onLogout, theme, onToggleTheme }) {
           <div><span className="nifty-mark">N</span><strong>Nifty 50</strong></div>
           <span>50 stocks</span>
         </div>
+        <section className="personal-stocks" id="personal-stocks" aria-label="Your watchlist and recent stocks">
+          <div className="personal-stocks-heading">
+            <div className="personal-account-summary">
+              <h3>My Activity &amp; Account</h3>
+              <span>{profile ? `${profile.username}${profile.email ? ` · ${profile.email}` : ''}` : 'Loading account…'}</span>
+            </div>
+            {portfolioView === 'history' && viewHistory.length > 0 && (
+              <button type="button" onClick={clearViewHistory}>Clear history</button>
+            )}
+          </div>
+          <div className="personal-stock-tabs" role="tablist" aria-label="Your stocks">
+            <button type="button" role="tab" aria-selected={portfolioView === 'watchlist'} className={portfolioView === 'watchlist' ? 'active' : ''} onClick={() => setPortfolioView('watchlist')}>Watchlist ({watchlist.length})</button>
+            <button type="button" role="tab" aria-selected={portfolioView === 'history'} className={portfolioView === 'history' ? 'active' : ''} onClick={() => setPortfolioView('history')}>Recent ({viewHistory.length})</button>
+          </div>
+          {portfolioError && <p className="portfolio-error">{portfolioError}</p>}
+          <div className="personal-stock-list">
+            {portfolioLoading && <p className="sidebar-state">Loading your stocks…</p>}
+            {!portfolioLoading && portfolioView === 'watchlist' && watchlist.length === 0 && <p className="sidebar-state">Add a stock from its research panel to keep it here.</p>}
+            {!portfolioLoading && portfolioView === 'history' && viewHistory.length === 0 && <p className="sidebar-state">Stocks you research will appear here.</p>}
+            {!portfolioLoading && (portfolioView === 'watchlist' ? watchlist : viewHistory).map((entry) => (
+              <div className="personal-stock-row" key={`${portfolioView}-${entry.symbol}`}>
+                {portfolioView === 'watchlist' ? (
+                  <a className="personal-stock-open" href={`/dashboard?symbol=${encodeURIComponent(entry.symbol)}`} target="_blank" rel="noreferrer">
+                    <strong>{entry.company_name || entry.symbol}</strong>
+                    <small>{entry.symbol}</small>
+                  </a>
+                ) : (
+                  <button type="button" className="personal-stock-open" onClick={() => void getResearch(undefined, entry.symbol, true)}>
+                    <strong>{entry.company_name || entry.symbol}</strong>
+                    <small>{entry.symbol}{entry.view_count > 1 ? ` · Viewed ${entry.view_count} times` : ''}</small>
+                  </button>
+                )}
+                {portfolioView === 'watchlist' && (
+                  <button type="button" className="remove-saved-stock" onClick={() => {
+                    fetch(`${API_BASE_URL}/portfolio/watchlist/${encodeURIComponent(entry.symbol)}`, {
+                      method: 'DELETE', headers: { Authorization: `Bearer ${token}` },
+                    }).then((response) => {
+                      if (!response.ok) throw new Error('Unable to remove this stock.');
+                      return loadPersonalStocks();
+                    }).catch((err) => setPortfolioError(err.message));
+                  }} aria-label={`Remove ${entry.symbol} from watchlist`}>×</button>
+                )}
+              </div>
+            ))}
+          </div>
+        </section>
         <label className="nifty-search">
           <span className="sr-only">Filter Nifty 50 stocks</span>
           <input value={niftyFilter} onChange={(event) => setNiftyFilter(event.target.value)} placeholder="Find a Nifty 50 stock" />
@@ -814,53 +1125,10 @@ function DashboardPage({ token, onLogout, theme, onToggleTheme }) {
           {!marketLoading && !marketOverview && <p className="sidebar-state">{marketError || 'Stock quotes unavailable.'}</p>}
         </div>
         <p className="sidebar-note">Select a stock to open its research. Prices may be delayed.</p>
-        <section className="personal-stocks" aria-label="Your watchlist and recent stocks">
-          <div className="personal-stocks-heading">
-            <h3>Your stocks</h3>
-            {portfolioView === 'history' && viewHistory.length > 0 && (
-              <button type="button" onClick={clearViewHistory}>Clear history</button>
-            )}
-          </div>
-          <div className="personal-stock-tabs" role="tablist" aria-label="Your stocks">
-            <button type="button" role="tab" aria-selected={portfolioView === 'watchlist'} className={portfolioView === 'watchlist' ? 'active' : ''} onClick={() => setPortfolioView('watchlist')}>Watchlist ({watchlist.length})</button>
-            <button type="button" role="tab" aria-selected={portfolioView === 'history'} className={portfolioView === 'history' ? 'active' : ''} onClick={() => setPortfolioView('history')}>Recent ({viewHistory.length})</button>
-          </div>
-          {portfolioError && <p className="portfolio-error">{portfolioError}</p>}
-          <div className="personal-stock-list">
-            {portfolioLoading && <p className="sidebar-state">Loading your stocks…</p>}
-            {!portfolioLoading && portfolioView === 'watchlist' && watchlist.length === 0 && <p className="sidebar-state">Add a stock from its research panel to keep it here.</p>}
-            {!portfolioLoading && portfolioView === 'history' && viewHistory.length === 0 && <p className="sidebar-state">Stocks you research will appear here.</p>}
-            {!portfolioLoading && (portfolioView === 'watchlist' ? watchlist : viewHistory).map((entry) => (
-              <div className="personal-stock-row" key={`${portfolioView}-${entry.symbol}`}>
-                {portfolioView === 'watchlist' ? (
-                  <a className="personal-stock-open" href={`/dashboard?symbol=${encodeURIComponent(entry.symbol)}`} target="_blank" rel="noreferrer">
-                    <strong>{entry.company_name || entry.symbol}</strong>
-                    <small>{entry.symbol}</small>
-                  </a>
-                ) : (
-                  <button type="button" className="personal-stock-open" onClick={() => void getResearch(undefined, entry.symbol, true)}>
-                    <strong>{entry.company_name || entry.symbol}</strong>
-                    <small>{entry.symbol}{entry.view_count > 1 ? ` · Viewed ${entry.view_count} times` : ''}</small>
-                  </button>
-                )}
-                {portfolioView === 'watchlist' && (
-                  <button type="button" className="remove-saved-stock" onClick={() => {
-                    fetch(`${API_BASE_URL}/portfolio/watchlist/${encodeURIComponent(entry.symbol)}`, {
-                      method: 'DELETE', headers: { Authorization: `Bearer ${token}` },
-                    }).then((response) => {
-                      if (!response.ok) throw new Error('Unable to remove this stock.');
-                      return loadPersonalStocks();
-                    }).catch((err) => setPortfolioError(err.message));
-                  }} aria-label={`Remove ${entry.symbol} from watchlist`}>×</button>
-                )}
-              </div>
-            ))}
-          </div>
-        </section>
       </aside>
 
       <main className="research-main">
-      <form className="toolbar" onSubmit={getResearch}>
+      <form className="toolbar" id="stock-search" onSubmit={getResearch}>
         <input
           value={symbol}
           onChange={(event) => {
@@ -1037,7 +1305,7 @@ function DashboardPage({ token, onLogout, theme, onToggleTheme }) {
           <div className="panel chart-panel">
             <div className="panel-header chart-heading">
               <div>
-                <h3>Daily closing prices: {stock.range_label}</h3>
+                <h3>Daily price chart: {stock.range_label}</h3>
                 <p>{history.length} trading-day observations</p>
               </div>
               <span className="status">
@@ -1122,7 +1390,7 @@ function DashboardPage({ token, onLogout, theme, onToggleTheme }) {
               </button>
             </div>
             {reportError && <div className="error-box">{reportError}</div>}
-            <div className="saved-research">
+            <div className="saved-research" id="saved-research">
               <div className="saved-research-heading">
                 <h4>Saved reports</h4>
                 <button type="button" className="secondary-button" onClick={() => void loadSavedResearchTasks()} disabled={savedResearchLoading}>
@@ -1204,9 +1472,30 @@ function DashboardPage({ token, onLogout, theme, onToggleTheme }) {
         </div>
       )}
       </main>
-      <section className={`site-assistant ${assistantOpen ? 'is-open' : ''}`} aria-label="Stock Research AI Assistant">
-        {assistantOpen && <div className="assistant-window">
-          <header className="assistant-header"><div className="assistant-avatar">E</div><div><strong>Stock Research AI</strong><span>Site guide · market concepts · your saved reports</span></div><button type="button" aria-label="Close assistant" onClick={() => setAssistantOpen(false)}>×</button></header>
+      <section
+        ref={assistantWidgetRef}
+        className={`site-assistant${assistantOpen ? ' is-open' : ''}${assistantPosition ? ' is-positioned' : ''}`}
+        aria-label="Stock Research AI Assistant"
+        style={assistantPosition ? {
+          left: `${assistantPosition.left}px`,
+          top: `${assistantPosition.top}px`,
+          right: 'auto',
+          bottom: 'auto',
+        } : undefined}
+      >
+        {assistantOpen && <div
+          ref={assistantWindowRef}
+          className={`assistant-window${assistantPanelPlacement?.opensDownward ? ' opens-downward' : ''}`}
+          style={assistantPanelPlacement ? { maxHeight: `${assistantPanelPlacement.maxHeight}px` } : undefined}
+        >
+          <header
+            className="assistant-header"
+            title="Drag to move the assistant"
+            onPointerDown={handleAssistantPointerDown}
+            onPointerMove={handleAssistantPointerMove}
+            onPointerUp={handleAssistantPointerEnd}
+            onPointerCancel={handleAssistantPointerEnd}
+          ><div className="assistant-avatar">E</div><div><strong>Stock Research AI</strong><span>Site guide · market concepts · your saved reports</span></div><button type="button" aria-label="Close assistant" onClick={() => setAssistantOpen(false)}>×</button></header>
           <div className="assistant-messages" aria-live="polite">
             {!assistantTurns.length && <div className="assistant-welcome"><span className="assistant-sparkle">✦</span><h3>What can I help you understand?</h3><p>Ask about the dashboard, market concepts, or the latest saved research for {stock?.symbol || symbol}.</p><div className="assistant-suggestions"><button type="button" onClick={(event) => void askAssistant(event, `Explain the latest research for ${stock?.symbol || symbol}`)}>Explain latest research</button><button type="button" onClick={(event) => void askAssistant(event, 'What do RSI and MACD mean?')}>Explain RSI &amp; MACD</button><button type="button" onClick={(event) => void askAssistant(event, 'How do I use this dashboard?')}>How the site works</button></div></div>}
             {assistantTurns.map((turn, index) => <div className={`assistant-message ${turn.role}`} key={`${index}-${turn.role}`}><span>{turn.role === 'assistant' ? 'EquiSense AI' : 'You'}</span><p>{turn.content}</p>{turn.role === 'assistant' && turn.retryable && assistantTurns[index - 1]?.role === 'user' && <button className="assistant-retry" type="button" onClick={(event) => { const history = assistantTurns.slice(0, index - 1); const question = assistantTurns[index - 1].content; setAssistantTurns(history); void askAssistant(event, question, history); }}>Try again</button>}</div>)}
@@ -1216,7 +1505,25 @@ function DashboardPage({ token, onLogout, theme, onToggleTheme }) {
           <form className="assistant-composer" onSubmit={(event) => void askAssistant(event)}><textarea value={assistantInput} onChange={(event) => setAssistantInput(event.target.value)} placeholder="Ask a question…" rows="1" maxLength="4000" aria-label="Ask the Stock Research AI Assistant" /><button type="submit" disabled={assistantBusy || !assistantInput.trim()} aria-label="Send question">➤</button></form>
           <p className="assistant-footnote">Research explanations are educational. Saved stock findings are timestamped and may not be live.</p>
         </div>}
-        <button className="assistant-launcher" type="button" onClick={() => setAssistantOpen((open) => !open)} aria-expanded={assistantOpen} aria-label={assistantOpen ? 'Close Stock Research AI Assistant' : 'Open Stock Research AI Assistant'}><span className="assistant-launcher-icon">✦</span><span>{assistantOpen ? 'Close assistant' : 'Ask EquiSense AI'}</span><i /></button>
+        <button
+          id="assistant-launcher"
+          className="assistant-launcher"
+          type="button"
+          title="Drag to move the assistant"
+          onPointerDown={handleAssistantPointerDown}
+          onPointerMove={handleAssistantPointerMove}
+          onPointerUp={handleAssistantPointerEnd}
+          onPointerCancel={handleAssistantPointerEnd}
+          onClick={() => {
+            if (assistantSuppressClickRef.current) {
+              assistantSuppressClickRef.current = false;
+              return;
+            }
+            setAssistantOpen((open) => !open);
+          }}
+          aria-expanded={assistantOpen}
+          aria-label={assistantOpen ? 'Close Stock Research AI Assistant' : 'Open Stock Research AI Assistant'}
+        ><span className="assistant-launcher-icon">✦</span><span>{assistantOpen ? 'Close assistant' : 'Ask EquiSense AI'}</span><i /></button>
       </section>
       </div>
     </div>
@@ -1242,9 +1549,10 @@ function MarketIndex({ index }) {
 }
 
 function ThemeToggle({ theme, onToggle }) {
+  const nextTheme = theme === 'light' ? 'dark' : theme === 'dark' ? 'royal' : 'light';
   return (
-    <button className="theme-toggle" type="button" onClick={onToggle} aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}>
-      <span aria-hidden="true">{theme === 'light' ? '☾' : '☀'}</span>
+    <button className="theme-toggle" type="button" onClick={onToggle} aria-label={`Switch to ${nextTheme} mode`} title={`${theme} mode · switch to ${nextTheme}`}>
+      <span aria-hidden="true">{theme === 'light' ? '☾' : theme === 'dark' ? '✦' : '☀'}</span>
     </button>
   );
 }
@@ -1348,8 +1656,24 @@ function ExecutiveResearchReport({ report, reportRef, onCopy, onDownloadPdf, onD
           <button type="button" onClick={onDownload}>Download .MD</button>
         </div>
       </header>
+      <section className="agent-score-guide">
+        <h3>Agent investment signal scores (0–100)</h3>
+        <p>These are transparent, rule-based readings of the available evidence, not probabilities, price targets, or buy/sell recommendations. Red means a weak signal or higher measured historical risk; amber means mixed evidence; green means a stronger signal or lower measured historical risk. The risk agent score is reversed in meaning: a higher score means lower measured historical risk. Scores are withheld when evidence is insufficient.</p>
+      </section>
       <div className="agent-status-grid">
-        {Object.entries(agents).map(([key, agent]) => <section key={key} className="agent-status-card"><span>{agent.name}</span><strong className={`execution-pill ${statusClass(agent.execution_status)}`}>{agent.execution_status}</strong><p>{agent.summary}</p>{(agent.limitations || []).map((item) => <small key={item}>Data note: {item}</small>)}</section>)}
+        {Object.entries(agents).map(([key, agent]) => (
+          <section key={key} className="agent-status-card">
+            <span>{agent.name}</span>
+            <strong className={`execution-pill ${statusClass(agent.execution_status)}`}>{agent.execution_status}</strong>
+            <div className={`agent-score ${agent.score_tone || 'unscored'}`} aria-label={`${agent.name} score: ${agent.score ?? 'unavailable'} out of 100`}>
+              <strong>{agent.score ?? '—'}<small>/100</small></strong>
+              <span>{agent.score_label || 'Score unavailable'}</span>
+            </div>
+            <p>{agent.summary}</p>
+            {agent.score_basis && <small className="score-basis">Score method: {agent.score_basis}</small>}
+            {(agent.limitations || []).map((item) => <small key={item}>Data note: {item}</small>)}
+          </section>
+        ))}
       </div>
       <section className="executive-summary-block"><h3>Executive summary</h3><p>{report.executive_summary}</p><p className="coverage-note">Agent data coverage: {executive.evidence_coverage_percent ?? 'Unavailable'}% of agents returned complete outputs. This measures data completeness, not forecast confidence.</p></section>
       <div className="report-findings-grid">
@@ -1371,12 +1695,32 @@ function downloadResearchReportPdf(reportElement) {
   reportCopy.querySelectorAll('details').forEach((details) => { details.open = true; });
 
   const title = reportCopy.querySelector('h2')?.textContent?.trim() || 'Stock research report';
-  const printableText = Array.from(reportCopy.querySelectorAll(
-    'h2, h3, p, li, summary, .executive-report-meta span, .agent-status-card > span, .execution-pill, small',
+  const scoreToneColors = {
+    favorable: '0.08 0.47 0.27',
+    positive: '0.22 0.50 0.33',
+    caution: '0.52 0.37 0.08',
+    negative: '0.65 0.15 0.22',
+    unscored: '0.36 0.42 0.38',
+  };
+  const printableLines = Array.from(reportCopy.querySelectorAll(
+    'h2, h3, p, li, summary, .executive-report-meta span, .agent-status-card > span, .execution-pill, .agent-score, .agent-status-card > small',
   ))
-    .map((element) => element.textContent.replaceAll('\u00a0', ' ').replace(/\s+/g, ' ').trim())
-    .filter(Boolean);
-  const printableLines = printableText.filter((line) => !['Copy summary', 'Download PDF', 'Download .MD'].includes(line));
+    .map((element) => {
+      const isScore = element.matches('.agent-score');
+      const scoreValue = element.querySelector('strong')?.textContent?.trim();
+      const scoreLabel = element.querySelector('span')?.textContent?.trim();
+      const text = isScore && scoreValue?.startsWith('—')
+        ? 'Score unavailable'
+        : isScore ? [scoreValue, scoreLabel].filter(Boolean).join(' - ') : element.textContent;
+      const tone = isScore
+        ? Object.keys(scoreToneColors).find((name) => element.classList.contains(name))
+        : null;
+      return {
+        text: text.replaceAll('\u00a0', ' ').replace(/\s+/g, ' ').trim(),
+        color: tone ? scoreToneColors[tone] : null,
+      };
+    })
+    .filter(({ text }) => text && !['Copy summary', 'Download PDF', 'Download .MD'].includes(text));
   const fontSafe = (text) => text.normalize('NFKD')
     .replace(/[\u0300-\u036f]/g, '')
     .replaceAll('\u20b9', 'INR ')
@@ -1418,11 +1762,11 @@ function downloadResearchReportPdf(reportElement) {
 
   beginPage();
   addText(title, { size: 18, bold: true, gap: 12, color: '0.08 0.34 0.22' });
-  printableLines.filter((line) => line !== title).forEach((line) => {
-    const isSectionHeading = /^(Executive summary|Key strengths and positive signals|Key risks and conflicts|Research conclusion|Sources|Fundamental Agent|Technical Agent|News Sentiment Agent|Risk & Conflict Agent|View underlying metrics and source details)$/i.test(line);
-    addText(line, isSectionHeading
+  printableLines.filter(({ text }) => text !== title).forEach(({ text, color }) => {
+    const isSectionHeading = /^(Executive summary|Key strengths and positive signals|Key risks and conflicts|Research conclusion|Sources|Fundamental Agent|Technical Agent|News Sentiment Agent|Risk & Conflict Agent|View underlying metrics and source details)$/i.test(text);
+    addText(text, isSectionHeading
       ? { size: 12, bold: true, gap: 5, color: '0.08 0.34 0.22' }
-      : { size: 9, gap: 4 });
+      : { size: 9, gap: 4, ...(color ? { color } : {}) });
   });
 
   const objects = [];

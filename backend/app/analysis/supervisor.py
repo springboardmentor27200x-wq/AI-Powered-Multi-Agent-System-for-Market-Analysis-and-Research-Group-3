@@ -60,6 +60,211 @@ def find_conflicting_findings(analysis: dict) -> list[dict]:
     return []
 
 
+def _bounded_score(value: float) -> int:
+    return round(max(0.0, min(100.0, value)))
+
+
+def _score_assessment(score: int | None, risk_agent: bool = False) -> tuple[str, str]:
+    if score is None:
+        return "Score unavailable", "unscored"
+    if risk_agent:
+        if score >= 80:
+            return "Lower measured risk", "favorable"
+        if score >= 60:
+            return "Moderate measured risk", "positive"
+        if score >= 40:
+            return "Elevated measured risk", "caution"
+        return "Higher measured risk", "negative"
+    if score >= 80:
+        return "Strong signal", "favorable"
+    if score >= 60:
+        return "Constructive signal", "positive"
+    if score >= 40:
+        return "Mixed / neutral", "caution"
+    return "Weak / adverse signal", "negative"
+
+
+def _fundamental_score(data: dict, status: str) -> tuple[int | None, str]:
+    roe = data["ratios"].get("roe")
+    if status in ("unavailable", "failed") or roe is None:
+        return None, "Withheld because a usable reported ROE is required."
+    return _bounded_score(50 + roe * 100), (
+        "ROE-only screen: start at 50 and add 100 times reported ROE (as a decimal), "
+        "bounded to 0–100. "
+        "P/E and P/B are explained above but excluded without sector and peer benchmarks."
+    )
+
+
+def _technical_score(data: dict, price: float, status: str) -> tuple[int | None, str]:
+    if status in ("unavailable", "failed"):
+        return None, "Withheld because the technical agent did not complete."
+    latest = data["latest"]
+    score = 50
+    has_evidence = False
+    components = ["Starts at 50."]
+    macd, signal = latest.get("macd"), latest.get("macd_signal")
+    if macd is not None and signal is not None:
+        score += 15 if macd > signal else -15 if macd < signal else 0
+        has_evidence = True
+        components.append("MACD above/below signal: +15/−15 (equal: 0).")
+    for key, label in (("sma_20", "SMA 20"), ("ema_20", "EMA 20")):
+        average = latest.get(key)
+        if average is not None:
+            score += 10 if price > average else -10 if price < average else 0
+            has_evidence = True
+            components.append(f"Close above/below {label}: +10/−10 (equal: 0).")
+    rsi = latest.get("rsi_14")
+    if rsi is not None:
+        has_evidence = True
+        if 55 <= rsi < 70:
+            score += 8
+        elif 30 <= rsi < 45:
+            score -= 8
+        elif rsi >= 70:
+            score -= 10
+        components.append(
+            "RSI: add 8 from 55 to below 70, subtract 8 from 30 to below 45, "
+            "subtract 10 at 70 or above, otherwise add 0; "
+            "below 30 is not assumed bullish because oversold readings can persist."
+        )
+    if not has_evidence:
+        return None, "Withheld because no scoreable RSI, MACD, or moving-average signal is available."
+    components.append("Total is bounded to 0–100; this is a short-term indicator screen.")
+    return _bounded_score(score), " ".join(components)
+
+
+def _news_score(data: dict, status: str) -> tuple[int | None, str]:
+    sentiment = data.get("mean_entity_sentiment")
+    if status in ("unavailable", "failed") or sentiment is None or data.get("sentiment_observations", 0) < 1:
+        return None, "Withheld because no usable provider sentiment observations are available."
+    normalized = max(-1.0, min(1.0, sentiment))
+    return _bounded_score((normalized + 1) * 50), (
+        "Normalized provider sentiment from −1…+1 to 0…100; capped to that range. "
+        "The score reflects headline tone, not source reliability or likely price movement."
+    )
+
+
+def _risk_score(data: dict, status: str) -> tuple[int | None, str]:
+    if status in ("unavailable", "failed") or data.get("observations", 0) < 20:
+        return None, "Withheld until at least 20 daily-return observations are available."
+    components = []
+    for key, weight, cap in (
+        ("annualized_volatility", 0.4, 0.5),
+        ("historical_var_95_daily", 0.3, 0.05),
+        ("max_drawdown", 0.3, 0.5),
+    ):
+        value = data.get(key)
+        if value is not None:
+            components.append((weight, min(1.0, abs(value) / cap)))
+    if not components:
+        return None, "Withheld because no historical risk measures are available."
+    total_weight = sum(weight for weight, _ in components)
+    normalized_risk = sum(weight * scaled for weight, scaled in components) / total_weight
+    return _bounded_score(100 * (1 - normalized_risk)), (
+        "Historical risk screen: lower annualized volatility (cap 50%), daily 95% VaR (cap 5%), "
+        "and absolute drawdown (cap 50%) raise the score; weights are 40/30/30 and rescaled "
+        "when a measure is missing. These are comparison anchors, not safety guarantees."
+    )
+
+
+def _describe_fundamentals(ratios: dict) -> str:
+    pe, pb, roe = ratios.get("pe"), ratios.get("pb"), ratios.get("roe")
+    details = []
+    if pe is None:
+        details.append("Trailing P/E is unavailable")
+    elif pe <= 0:
+        details.append(f"Trailing P/E is {pe:.2f}, which is not conventionally interpretable with non-positive trailing earnings")
+    else:
+        details.append(f"Trailing P/E is {pe:.2f}, the price paid per unit of trailing earnings")
+    if pb is None:
+        details.append("Price-to-book is unavailable")
+    else:
+        details.append(f"Price-to-book is {pb:.2f}, comparing market price with reported book value")
+    if roe is None:
+        details.append("ROE is unavailable")
+    else:
+        details.append(f"Reported ROE is {roe:.1%}, measuring reported earnings relative to equity")
+    return (
+        ". ".join(details)
+        + ". P/E and P/B need industry, peer, and growth context before they can support a valuation conclusion; "
+        "ROE alone does not establish earnings quality or sustainability."
+    )
+
+
+def _describe_technical(data: dict, price: float) -> str:
+    latest = data["latest"]
+    details = []
+    rsi = latest.get("rsi_14")
+    if rsi is None:
+        details.append("RSI (14) is unavailable")
+    elif rsi >= 70:
+        details.append(f"RSI (14) is {rsi:.2f}, in the commonly watched overbought zone")
+    elif rsi <= 30:
+        details.append(f"RSI (14) is {rsi:.2f}, in the commonly watched oversold zone")
+    else:
+        details.append(f"RSI (14) is {rsi:.2f}, between the commonly watched 30 and 70 levels")
+    macd, signal = latest.get("macd"), latest.get("macd_signal")
+    if macd is None or signal is None:
+        details.append("MACD-versus-signal direction is unavailable")
+    else:
+        direction = "above" if macd > signal else "below" if macd < signal else "equal to"
+        details.append(f"MACD ({macd:.2f}) is {direction} its signal ({signal:.2f})")
+    for key, label in (("sma_20", "SMA 20"), ("ema_20", "EMA 20")):
+        average = latest.get(key)
+        if average is not None:
+            relation = "above" if price > average else "below" if price < average else "at"
+            details.append(f"The latest close is {relation} {label} ({average:.2f})")
+    return (
+        ". ".join(details)
+        + ". These are lagging, short-horizon indicators; they can conflict and do not predict future returns."
+    )
+
+
+def _describe_news(data: dict) -> str:
+    count = data.get("article_count", 0)
+    window = data.get("window_days", 7)
+    sentiment = data.get("mean_entity_sentiment")
+    observations = data.get("sentiment_observations", 0)
+    if sentiment is None:
+        return (
+            f"The news agent matched {count} article(s) in a {window}-day window, "
+            "but has no provider sentiment observations to classify tone or score."
+        )
+    tone = (
+        "strongly negative" if sentiment < -0.5 else "negative" if sentiment < -0.1
+        else "near neutral" if sentiment <= 0.1 else "positive" if sentiment <= 0.5
+        else "strongly positive"
+    )
+    return (
+        f"The news agent matched {count} article(s) in a {window}-day window; "
+        f"{observations} had provider sentiment scores. Mean sentiment is {sentiment:.2f} ({tone}). "
+        "This describes the sampled headlines only and can miss context, source quality, or later developments."
+    )
+
+
+def _describe_risk(data: dict) -> str:
+    details = []
+    volatility = data.get("annualized_volatility")
+    var = data.get("historical_var_95_daily")
+    drawdown = data.get("max_drawdown")
+    if volatility is not None:
+        details.append(f"annualized historical volatility is {volatility:.2%}")
+    if var is not None:
+        details.append(f"historical 95% daily VaR is {var:.2%}")
+    if drawdown is not None:
+        details.append(f"peak-to-trough maximum drawdown is {drawdown:.2%}")
+    if not details:
+        return (
+            f"The risk agent has {data.get('observations', 0):,} daily-return observations "
+            "but no computable risk measures."
+        )
+    return (
+        f"Risk measures use {data.get('observations', 0):,} daily-return observations: "
+        + "; ".join(details)
+        + ". VaR is a historical percentile estimate, not a maximum-loss bound; past risk can change."
+    )
+
+
 def build_research_report(analysis: dict, range_label: str, price: dict) -> dict:
     """Combine typed agent outputs into a concise, source-aware research report."""
     analysis = StockAnalysis.model_validate(analysis).model_dump(mode="json")
@@ -135,25 +340,22 @@ def build_research_report(analysis: dict, range_label: str, price: dict) -> dict
     for name, output in ((key, analysis[key]) for key in agent_names):
         data = output["data"]
         if name == "fundamental":
-            metrics = data["ratios"]
-            details = [f"{label}: {metrics.get(key):.2f}" if metrics.get(key) is not None else f"{label}: unavailable"
-                       for key, label in (("pe", "P/E"), ("pb", "Price to book"))]
-            details.append(f"ROE: {metrics['roe']:.1%}" if metrics.get("roe") is not None else "ROE: unavailable")
+            summary = _describe_fundamentals(data["ratios"])
+            score, score_basis = _fundamental_score(data, output["status"])
         elif name == "technical":
-            latest_values = data["latest"]
-            details = [f"{label}: {latest_values.get(key):.2f}" if latest_values.get(key) is not None else f"{label}: unavailable"
-                       for key, label in (("rsi_14", "RSI (14)"), ("macd", "MACD"), ("macd_signal", "MACD signal"))]
+            summary = _describe_technical(data, price["price"])
+            score, score_basis = _technical_score(data, price["price"], output["status"])
         elif name == "news":
-            sentiment = data.get("mean_entity_sentiment")
-            details = [f"{data.get('article_count', 0)} matched articles.",
-                       f"Mean provider sentiment: {sentiment:.2f}." if sentiment is not None else "Provider sentiment unavailable."]
+            summary = _describe_news(data)
+            score, score_basis = _news_score(data, output["status"])
         else:
-            details = [f"{label}: {data.get(key):.2%}" if data.get(key) is not None else f"{label}: unavailable"
-                       for key, label in (("annualized_volatility", "Annualized volatility"),
-                                          ("historical_var_95_daily", "Daily VaR (95%)"),
-                                          ("max_drawdown", "Maximum drawdown"))]
+            summary = _describe_risk(data)
+            score, score_basis = _risk_score(data, output["status"])
+        score_label, score_tone = _score_assessment(score, risk_agent=name == "risk")
         agent_summaries[name] = {"name": agent_names[name], "execution_status": output["status"],
-                                 "summary": " ".join(details), "limitations": output.get("limitations", []),
+                                 "summary": summary, "score": score, "score_label": score_label,
+                                 "score_tone": score_tone, "score_basis": score_basis,
+                                 "limitations": output.get("limitations", []),
                                  "source_ids": ([article["source_id"] for article in cited_articles
                                                 if article.get("url")]
                                                if name == "news" else ["market_data"])}
@@ -277,7 +479,13 @@ def _run_analysis(state: ResearchState) -> dict:
 
 def _run_fundamental_agent(state: ResearchState) -> dict:
     from app.analysis.agents import fundamental_agent, fundamental_unavailable_agent
+    from app.db.models import AgentSetting
     context = state["context"]
+    setting = state["db"].query(AgentSetting).filter(AgentSetting.agent_name == "fundamental").first()
+    if setting and not setting.enabled:
+        return {"fundamental": fundamental_unavailable_agent(
+            "Fundamental Agent is temporarily disabled by an administrator."
+        )}
     result = (fundamental_unavailable_agent(context["fundamental_error"])
               if context["fundamental_error"] else fundamental_agent(context["info"]))
     return {"fundamental": result}
@@ -285,20 +493,39 @@ def _run_fundamental_agent(state: ResearchState) -> dict:
 
 def _run_technical_agent(state: ResearchState) -> dict:
     from app.analysis.agents import technical_agent
+    from app.db.models import AgentSetting
     context = state["context"]
-    return {"technical": technical_agent(context["technical_closes"], visible_from=context["start"])}
+    setting = state["db"].query(AgentSetting).filter(AgentSetting.agent_name == "technical").first()
+    result = technical_agent(context["technical_closes"], visible_from=context["start"])
+    if setting and not setting.enabled:
+        result["status"] = "unavailable"
+        result["limitations"].append("Technical Agent is temporarily disabled by an administrator.")
+    return {"technical": result}
 
 
 def _run_news_agent(state: ResearchState) -> dict:
     from app.analysis.agents import news_agent
+    from app.db.models import AgentSetting
     context = state["context"]
+    setting = state["db"].query(AgentSetting).filter(AgentSetting.agent_name == "news").first()
+    if setting and not setting.enabled:
+        return {"news": news_agent(
+            context["data_symbol"],
+            unavailable_reason="News Sentiment Agent is temporarily disabled by an administrator.",
+        )}
     return {"news": news_agent(context["data_symbol"], context["news_result"],
                                 unavailable_reason=context["news_error"])}
 
 
 def _run_risk_agent(state: ResearchState) -> dict:
     from app.analysis.agents import risk_agent
-    return {"risk": risk_agent(state["context"]["closes"])}
+    from app.db.models import AgentSetting
+    setting = state["db"].query(AgentSetting).filter(AgentSetting.agent_name == "risk").first()
+    result = risk_agent(state["context"]["closes"])
+    if setting and not setting.enabled:
+        result["status"] = "unavailable"
+        result["limitations"].append("Risk & Conflict Agent is temporarily disabled by an administrator.")
+    return {"risk": result}
 
 
 def _validate_analysis(state: ResearchState) -> dict:

@@ -11,7 +11,7 @@ import pandas as pd
 import yfinance as yf
 from fastapi import APIRouter, Depends, HTTPException, Query
 
-from app.db.models import StockHistory, User
+from app.db.models import ActivityEvent, StockHistory, User
 from app.services.provider_cache import load_snapshot, save_snapshot
 from app.dependencies import get_current_user, get_db
 from sqlalchemy.orm import Session
@@ -340,4 +340,11 @@ def get_stock_research(
     except Exception:
         db.rollback()
         logger.exception("Unable to save recent stock history for user %s", current_user.id)
+    db.add(ActivityEvent(
+        user_id=current_user.id,
+        event_type="stock_search",
+        target=normalized_symbol,
+        status="success",
+    ))
+    db.commit()
     return result

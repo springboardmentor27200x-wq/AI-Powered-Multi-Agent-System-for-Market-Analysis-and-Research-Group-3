@@ -13,8 +13,8 @@ from app.analysis.agents import (
     technical_agent,
 )
 from app.analysis.schemas import StockAnalysis
-from app.db.models import User
-from app.dependencies import get_current_user
+from app.db.models import ActivityEvent, AgentSetting, User
+from app.dependencies import get_current_user, get_db
 from app.services.provider_cache import load_snapshot, save_snapshot
 from app.routes.news import fetch_company_news
 from app.routes.stock import (
@@ -40,11 +40,36 @@ def get_stock_analysis(
     month: int = Query(date.today().month, ge=1, le=12),
     force_exchange: bool = Query(False),
     current_user: User = Depends(get_current_user),
+    db=Depends(get_db),
 ):
+    disabled = {}
+    from app.db.database import SessionLocal
+    settings_db = SessionLocal()
+    try:
+        disabled = {item.agent_name: item.enabled for item in settings_db.query(AgentSetting).all()}
+    finally:
+        settings_db.close()
     context = prepare_stock_analysis_context(
         symbol, range_mode, start_year, years, year, month, force_exchange, current_user,
     )
-    return run_individual_agents(context)
+    analysis = run_individual_agents(context)
+    for name in ("fundamental", "technical", "news", "risk"):
+        if disabled.get(name) is False:
+            analysis[name]["status"] = "unavailable"
+            analysis[name]["limitations"].append(
+                f"{name.title()} Agent is temporarily disabled by an administrator."
+            )
+        if hasattr(db, "add"):
+            db.add(ActivityEvent(
+                user_id=current_user.id,
+                event_type="agent_execution",
+                target=name,
+                status="success" if analysis[name]["status"] in ("completed", "partial") else "failed",
+                metadata_json={"symbol": context["symbol"]},
+            ))
+    if hasattr(db, "commit"):
+        db.commit()
+    return analysis
 
 
 def prepare_stock_analysis_context(

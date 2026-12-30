@@ -11,7 +11,7 @@ from sqlalchemy.pool import StaticPool
 from app import dependencies
 from app.analysis.agents import fundamental_agent, news_agent, risk_agent, technical_agent
 from app.analysis import agents as analysis_agents
-from app.analysis.supervisor import build_research_report, research_workflow
+from app.analysis.supervisor import _describe_risk, build_research_report, research_workflow
 from app import evaluation
 from app.db.database import Base, normalize_database_url
 from app.db.models import AgentResult, ResearchReport, ResearchTask, SourceDocument, User
@@ -242,7 +242,47 @@ def test_executive_report_uses_agent_outputs_and_labels_coverage_not_forecast_co
     assert executive["evidence_coverage_percent"] == 100
     assert set(executive["agent_summaries"]) == {"fundamental", "technical", "news", "risk"}
     assert "not a price forecast" in executive["conclusion"]
-    assert executive["agent_summaries"]["fundamental"]["summary"]
+    agents = executive["agent_summaries"]
+    assert "peer, and growth context" in agents["fundamental"]["summary"]
+    assert "peer benchmarks" in agents["fundamental"]["score_basis"]
+    assert agents["fundamental"]["score"] == 62
+    assert agents["news"]["score"] == 60
+    assert agents["technical"]["score"] is not None
+    assert agents["risk"]["score"] is not None
+    assert agents["risk"]["score_label"] == "Lower measured risk"
+    assert "100 times reported ROE" in agents["fundamental"]["score_basis"]
+    assert "70 or above" in agents["technical"]["score_basis"]
+
+
+def test_risk_summary_preserves_drawdown_sign_and_uses_clear_grammar():
+    summary = _describe_risk({
+        "observations": 2959,
+        "annualized_volatility": 0.2578,
+        "historical_var_95_daily": 0.0234,
+        "max_drawdown": -0.4934,
+    })
+
+    assert summary.startswith("Risk measures use 2,959 daily-return observations:")
+    assert "drawdown is -49.34%" in summary
+
+
+def test_agent_scores_are_withheld_when_supporting_data_is_insufficient():
+    analysis = sample_analysis()
+    analysis["fundamental"] = fundamental_agent({"trailingPE": 20.0})
+    analysis["technical"]["data"]["latest"] = {
+        "sma_20": None, "ema_20": None, "rsi_14": None,
+        "macd": None, "macd_signal": None, "macd_histogram": None,
+    }
+    analysis["news"] = news_agent(analysis["symbol"], {"articles": [], "window_days": 7})
+    analysis["risk"] = risk_agent(pd.Series([100.0, 101.0], index=pd.bdate_range("2025-01-01", periods=2)))
+    report = build_research_report(analysis, "Last 7 days", {
+        "price": 101.0, "currency": "INR", "points": [{"date": "2025-01-02", "close": 101.0}],
+    })
+
+    agents = report["executive_report"]["agent_summaries"]
+    assert all(agents[name]["score"] is None for name in ("fundamental", "technical", "news", "risk"))
+    assert all(agents[name]["score_tone"] == "unscored" for name in agents)
+    assert "at least 20 daily-return observations" in agents["risk"]["score_basis"]
 
 
 def test_database_config_accepts_postgresql_urls_with_psycopg_driver():

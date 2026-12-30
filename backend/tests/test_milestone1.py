@@ -354,3 +354,44 @@ def test_company_news_endpoint_filters_caches_and_returns_attribution(api_client
     missing_token = api_client.get("/news/company?symbol=TCS.BO", headers=headers)
     assert missing_token.status_code == 503
     assert "NEWSDATA_API_KEY" in missing_token.json()["detail"]
+
+
+def test_company_news_replaces_paid_plan_placeholder_with_description():
+    articles = news_routes._normalize_articles([
+        {
+            "article_id": "news-with-description",
+            "title": "Company update",
+            "ai_summary": "ONLY AVAILABLE IN PAID PLANS",
+            "description": "A publisher-provided summary.",
+            "link": "https://news.example/company-update",
+        },
+        {
+            "article_id": "news-without-description",
+            "title": "Market update",
+            "ai_summary": "ONLY AVAILABLE IN PAID PLANS",
+            "description": "ONLY AVAILABLE IN PAID PLANS",
+            "link": "https://news.example/market-update",
+        },
+    ])
+
+    assert articles[0]["snippet"] == "A publisher-provided summary."
+    assert articles[1]["snippet"] == ""
+
+
+def test_stale_company_news_snapshot_hides_paid_plan_placeholder(monkeypatch):
+    def provider_unavailable(*_args, **_kwargs):
+        raise HTTPException(status_code=503, detail="provider unavailable")
+
+    snapshot = {
+        "articles": [{
+            "title": "Company update",
+            "snippet": "ONLY AVAILABLE IN PAID PLANS",
+        }],
+    }
+    monkeypatch.setattr(news_routes, "_fetch_company_news_live", provider_unavailable)
+    monkeypatch.setattr(news_routes, "load_snapshot", lambda *_args: (snapshot, date(2026, 12, 30)))
+
+    result = news_routes.fetch_company_news("AAPL")
+
+    assert result["stale"] is True
+    assert result["articles"][0]["snippet"] == ""

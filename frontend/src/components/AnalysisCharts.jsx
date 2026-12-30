@@ -8,10 +8,11 @@ Plotly.register([bar, pie, scatter]);
 const Plot = createPlotlyComponent(Plotly);
 
 function AnalysisCharts({ analysis, theme }) {
+  const royal = theme === 'royal';
   const dark = theme === 'dark';
-  const text = dark ? '#d1ddd5' : '#53636a';
-  const grid = dark ? '#34443a' : '#e8eeea';
-  const surface = dark ? '#1b241e' : '#fff';
+  const text = royal ? '#F1F5FF' : dark ? '#d1ddd5' : '#53636a';
+  const grid = royal ? 'rgba(148,163,184,.22)' : dark ? '#34443a' : '#e8eeea';
+  const surface = royal ? '#172440' : dark ? '#1b241e' : '#fff';
   const ratios = analysis.fundamental.data.ratios || {};
   const valuation = [
     ['P/E', ratios.pe],
@@ -67,7 +68,7 @@ function AnalysisCharts({ analysis, theme }) {
                 type: 'bar',
                 x: valuation.map(([name]) => name),
                 y: valuation.map(([, value]) => value),
-                marker: { color: ['#258b5a', '#62b885'] },
+                marker: { color: royal ? ['#22D3EE', '#8B5CF6'] : ['#258b5a', '#62b885'] },
                 hovertemplate: '%{x}: %{y:.2f}×<extra></extra>',
               }]}
               layout={{ ...baseLayout, yaxis: { ...baseLayout.yaxis, title: 'Multiple (×)', rangemode: 'tozero' } }}
@@ -97,7 +98,7 @@ function AnalysisCharts({ analysis, theme }) {
                     hole: 0.76,
                     sort: false,
                     direction: 'clockwise',
-                    marker: { colors: [rsi >= 70 ? '#d65d52' : rsi <= 30 ? '#4c83d1' : '#258b5a'], line: { width: 0 } },
+                    marker: { colors: [royal ? (rsi >= 70 ? '#FF7A85' : rsi <= 30 ? '#67B7FF' : '#38D996') : (rsi >= 70 ? '#d65d52' : rsi <= 30 ? '#4c83d1' : '#258b5a')], line: { width: 0 } },
                     hovertemplate: '%{label}: %{value:.1f}<extra></extra>',
                   }]}
                   layout={{
@@ -145,7 +146,7 @@ function AnalysisCharts({ analysis, theme }) {
                 labels: ['Positive', 'Neutral', 'Negative'],
                 hole: 0.58,
                 sort: false,
-                marker: { colors: ['#258b5a', dark ? '#58665d' : '#c8d1cb', '#d65d52'], line: { color: surface, width: 2 } },
+                marker: { colors: royal ? ['#38D996', '#6E809F', '#FF7A85'] : ['#258b5a', dark ? '#58665d' : '#c8d1cb', '#d65d52'], line: { color: surface, width: 2 } },
                 textinfo: 'label+percent',
                 hovertemplate: '%{label}: %{value} article(s)<extra></extra>',
               }]}
@@ -171,7 +172,7 @@ function AnalysisCharts({ analysis, theme }) {
               orientation: 'h',
               y: riskMeasures.map(([name]) => name),
               x: riskMeasures.map(([, value]) => value * 100),
-              marker: { color: ['#d28a32', '#d65d52', '#7358a5'] },
+              marker: { color: royal ? ['#F2C94C', '#FF7A85', '#A78BFA'] : ['#d28a32', '#d65d52', '#7358a5'] },
               text: riskMeasures.map(([, value]) => `${(value * 100).toFixed(2)}%`),
               textposition: 'outside',
               cliponaxis: false,

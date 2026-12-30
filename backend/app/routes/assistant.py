@@ -1,6 +1,7 @@
 from datetime import datetime, timezone
 import logging
 import re
+from time import perf_counter
 
 import requests
 from fastapi import APIRouter, Depends
@@ -8,7 +9,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session, joinedload
 
 from app.core.config import AI_CHAT_API_KEY, AI_CHAT_BASE_URL, AI_CHAT_MODEL
-from app.db.models import ResearchTask, User
+from app.db.models import ActivityEvent, ChatbotUsage, ResearchTask, SystemSetting, User
 from app.dependencies import get_current_user, get_db
 
 router = APIRouter()
@@ -96,6 +97,15 @@ def _local_answer(message: str, symbol: str | None, research: dict | None):
 
 @router.post("/chat")
 def chat(request: ChatRequest, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    started = perf_counter()
+    chatbot_setting = db.query(SystemSetting).filter(SystemSetting.key == "chatbot_enabled").first() if db is not None else None
+    if chatbot_setting and chatbot_setting.value is False:
+        if hasattr(db, "add"):
+            db.add(ChatbotUsage(user_id=user.id, status="failed", source="disabled",
+                                duration_ms=round((perf_counter() - started) * 1000),
+                                error_message="Chatbot disabled by administrator"))
+            db.commit()
+        return {"answer": "The EquiSense chatbot is temporarily unavailable.", "source": "disabled", "retryable": False}
     research = _saved_context(db, user, request.symbol)
     provider_failed = False
     if AI_CHAT_API_KEY:
@@ -115,6 +125,12 @@ def chat(request: ChatRequest, user: User = Depends(get_current_user), db: Sessi
             response.raise_for_status()
             content = response.json()["choices"][0]["message"]["content"].strip()
             if content:
+                if hasattr(db, "add"):
+                    db.add(ChatbotUsage(user_id=user.id, status="success", source="ai",
+                                        duration_ms=round((perf_counter() - started) * 1000)))
+                    db.add(ActivityEvent(user_id=user.id, event_type="chatbot_interaction", target=request.symbol,
+                                         status="success", duration_ms=round((perf_counter() - started) * 1000)))
+                    db.commit()
                 return {"answer": content, "source": "ai", "research_timestamp": research["created_at"] if research else None}
         except (requests.RequestException, KeyError, IndexError, TypeError, ValueError) as exc:
             status = getattr(getattr(exc, "response", None), "status_code", None)
@@ -122,8 +138,24 @@ def chat(request: ChatRequest, user: User = Depends(get_current_user), db: Sessi
             provider_failed = True
     answer = _local_answer(request.message, request.symbol, research)
     if answer:
+        if hasattr(db, "add"):
+            db.add(ChatbotUsage(user_id=user.id, status="success", source="saved_research" if research else "built_in",
+                                duration_ms=round((perf_counter() - started) * 1000)))
+            db.add(ActivityEvent(user_id=user.id, event_type="chatbot_interaction",
+                                 target=request.symbol, status="success",
+                                 duration_ms=round((perf_counter() - started) * 1000)))
+            db.commit()
         return {"answer": answer, "source": "saved_research" if research else "built_in_guidance",
                 "research_timestamp": research["created_at"] if research else None}
     if provider_failed:
+        if hasattr(db, "add"):
+            db.add(ChatbotUsage(user_id=user.id, status="failed", source="ai_unavailable",
+                                duration_ms=round((perf_counter() - started) * 1000),
+                                error_message="AI provider request failed"))
+            db.commit()
         return {"answer": "Groq is temporarily unavailable, so I could not answer that yet. You can try again, or ask me about the dashboard, a market concept, or a saved research report.", "source": "ai_unavailable", "retryable": True}
+    if hasattr(db, "add"):
+        db.add(ChatbotUsage(user_id=user.id, status="success", source="not_configured",
+                            duration_ms=round((perf_counter() - started) * 1000)))
+        db.commit()
     return {"answer": "Groq chat is not configured right now. Add GROQ_API_KEY to the backend environment, then I can answer general questions as well as help with site questions and saved research.", "source": "ai_unavailable", "retryable": False}

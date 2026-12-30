@@ -40,6 +40,20 @@ def _provider_query(symbol: str) -> str:
     return re.sub(r"\.(NS|BO)$", "", symbol, flags=re.IGNORECASE)
 
 
+def _is_paid_plan_placeholder(value: str) -> bool:
+    return bool(re.fullmatch(r"only available in paid plans[.!]?", value.strip(), flags=re.IGNORECASE))
+
+
+def _clean_cached_articles(articles):
+    cleaned = []
+    for article in articles:
+        if isinstance(article, dict) and _is_paid_plan_placeholder(str(article.get("snippet") or "")):
+            cleaned.append({**article, "snippet": ""})
+        else:
+            cleaned.append(article)
+    return cleaned
+
+
 def _normalize_articles(results):
     articles = []
     for item in results:
@@ -49,11 +63,16 @@ def _normalize_articles(results):
         parsed_url = urlparse(url)
         if parsed_url.scheme not in ("http", "https") or not parsed_url.netloc:
             continue
+        summary = str(item.get("ai_summary") or "").strip()
+        description = str(item.get("description") or "").strip()
+        snippet = description if _is_paid_plan_placeholder(summary) else summary or description
+        if _is_paid_plan_placeholder(snippet):
+            snippet = ""
         articles.append(
             {
                 "id": str(item.get("article_id") or url),
                 "title": str(item["title"])[:500],
-                "snippet": str(item.get("ai_summary") or item.get("description") or "").strip()[:400],
+                "snippet": snippet[:400],
                 "source": str(item.get("source_name") or parsed_url.netloc)[:200],
                 "url": url,
                 "published_at": item.get("pubDate"),
@@ -155,6 +174,7 @@ def fetch_company_news(symbol: str, page: int = 1):
         if not snapshot:
             raise
         result, fetched_at = snapshot
+        result = {**result, "articles": _clean_cached_articles(result.get("articles") or [])}
         logger.info("Serving stored news snapshot for %s after provider failure (%s)", symbol, exc.status_code)
         return {**result, "stale": True, "retrieved_at": fetched_at.isoformat(),
                 "stale_reason": "Live company news was unavailable; showing the last successful snapshot."}

@@ -183,3 +183,98 @@ class ProviderSnapshot(Base):
     cache_key = Column(String(300), nullable=False)
     payload = Column(JSON, nullable=False)
     fetched_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
+
+
+class AdminAccount(Base):
+    __tablename__ = "admin_accounts"
+
+    id = Column(Integer, primary_key=True, index=True)
+    username = Column(String(80), unique=True, index=True, nullable=False)
+    email = Column(String(255), unique=True, index=True, nullable=True)
+    password_hash = Column(String, nullable=False)
+    role = Column(String(32), nullable=False, default="superadmin", server_default="superadmin")
+    is_active = Column(Boolean, nullable=False, default=True, server_default="1")
+    last_login_at = Column(DateTime(timezone=True), nullable=True)
+    created_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
+
+
+class LoginSession(Base):
+    __tablename__ = "login_sessions"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=True, index=True)
+    admin_id = Column(Integer, ForeignKey("admin_accounts.id", ondelete="CASCADE"), nullable=True, index=True)
+    logged_in_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
+    logged_out_at = Column(DateTime(timezone=True), nullable=True)
+    ip_address = Column(String(64), nullable=True)
+    user_agent = Column(String(300), nullable=True)
+    is_active = Column(Boolean, nullable=False, default=True, server_default="1")
+
+
+class ActivityEvent(Base):
+    __tablename__ = "activity_events"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=True, index=True)
+    event_type = Column(String(50), nullable=False, index=True)
+    target = Column(String(300), nullable=True)
+    status = Column(String(20), nullable=False, default="success", server_default="success")
+    duration_ms = Column(Integer, nullable=True)
+    error_message = Column(Text, nullable=True)
+    metadata_json = Column(JSON, nullable=True)
+    created_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now(), index=True)
+
+
+class AgentSetting(Base):
+    __tablename__ = "agent_settings"
+
+    id = Column(Integer, primary_key=True)
+    agent_name = Column(String(80), unique=True, nullable=False)
+    display_name = Column(String(120), nullable=False)
+    description = Column(Text, nullable=False)
+    enabled = Column(Boolean, nullable=False, default=True, server_default="1")
+    updated_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now())
+
+
+class ChatbotUsage(Base):
+    __tablename__ = "chatbot_usage"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=True, index=True)
+    status = Column(String(20), nullable=False, default="success", server_default="success")
+    source = Column(String(30), nullable=True)
+    duration_ms = Column(Integer, nullable=True)
+    error_message = Column(Text, nullable=True)
+    created_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now(), index=True)
+
+
+class SystemSetting(Base):
+    __tablename__ = "system_settings"
+
+    key = Column(String(100), primary_key=True)
+    value = Column(JSON, nullable=False)
+    updated_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now())
+
+
+class AdminNotification(Base):
+    __tablename__ = "admin_notifications"
+
+    id = Column(Integer, primary_key=True, index=True)
+    title = Column(String(200), nullable=False)
+    description = Column(Text, nullable=False)
+    severity = Column(String(20), nullable=False, default="info", server_default="info")
+    is_read = Column(Boolean, nullable=False, default=False, server_default="0")
+    created_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now(), index=True)
+
+
+class AdminAuditLog(Base):
+    __tablename__ = "admin_audit_logs"
+
+    id = Column(Integer, primary_key=True, index=True)
+    admin_id = Column(Integer, ForeignKey("admin_accounts.id", ondelete="SET NULL"), nullable=True, index=True)
+    action = Column(String(100), nullable=False)
+    target = Column(String(300), nullable=True)
+    status = Column(String(20), nullable=False, default="success", server_default="success")
+    details = Column(JSON, nullable=True)
+    ip_address = Column(String(64), nullable=True)
+    created_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now(), index=True)
