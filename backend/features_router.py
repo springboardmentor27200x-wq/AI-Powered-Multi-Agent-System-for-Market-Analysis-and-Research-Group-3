@@ -31,14 +31,17 @@ class ChatRequest(BaseModel):
 @router.post("/chat")
 async def chat_with_analyst(req: ChatRequest):
     history = CHAT_HISTORY.setdefault(req.ticker, [])
-    context_str = str(req.report_context or {})[:4000]
+    context_str = str(req.report_context or {})[:6000]
 
     prompt = f"""You are the AI Analyst inside a Multi-Agent Stock Research platform.
-Stock: {req.ticker}
+Active Stock: {req.ticker}
 User Risk Profile: {req.risk_profile}
 Verified Agent Context: {context_str}
 
-Answer the user's question concisely using only the provided context. Cite which agent supports your point (e.g.,). If data is missing, state it clearly.
+Instructions:
+1. For questions specifically about the active stock ({req.ticker})—such as its fundamentals, technical signals, news, risks, or investor verdict—use the Verified Agent Context above and cite the agent in square brackets (e.g., [Fundamental Agent], [Technical Agent], [News Agent], [Risk Agent]). If a specific metric for {req.ticker} is missing from the context, state that clearly.
+2. For general stock market, financial ratio, or technical indicator definitions/concepts (e.g., "what is the stock market", "difference between SMA 20 and SMA 50", "what is P/E ratio"), answer clearly and concisely using your general financial knowledge.
+3. Format your reply cleanly using short bullet points and **bold** key terms.
 
 User Question: {req.message}
 """

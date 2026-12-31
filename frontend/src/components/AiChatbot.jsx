@@ -11,8 +11,8 @@ function FormattedMessage({ text }) {
         const isBullet = /^[-*•]\s+/.test(trimmed);
         const cleanLine = isBullet ? trimmed.replace(/^[-*•]\s+/, "") : trimmed;
 
-        // Parse **bold** and tags
-        const parts = cleanLine.split(/(\*\*[^*]+\*\*|\]+\])/g);
+        // Parse **bold** and [Agent] tags properly
+        const parts = cleanLine.split(/(\*\*[^*]+\*\*|\[[^\]]+\])/g);
         const rendered = parts.map((part, pIdx) => {
           if (part.startsWith("**") && part.endsWith("**")) {
             return (
@@ -21,7 +21,7 @@ function FormattedMessage({ text }) {
               </strong>
             );
           }
-          if (part.startsWith("")) {
+          if (part.startsWith("[") && part.endsWith("]")) {
             return (
               <span
                 key={pIdx}
@@ -103,13 +103,17 @@ export default function AiChatbot({
     setBusy(true);
     setMsgs((m) => [...m, { role: "user", time: now, content: q }]);
 
-    const context = Object.fromEntries(
+   const context = Object.fromEntries(
       Object.entries(reportContext?.agents || {}).map(([k, a]) => [
         k,
-        { label: a.label, summary: a.summary, insights: a.insights },
+        {
+          label: a.label,
+          summary: a.summary,
+          insights: a.insights,
+          metrics: a.metrics,
+        },
       ])
     );
-
     let reply = "Unable to connect to the AI Analyst service. Please verify the backend server is running.";
     try {
       const res = await fetch(`${apiBase}/api/chat`, {
