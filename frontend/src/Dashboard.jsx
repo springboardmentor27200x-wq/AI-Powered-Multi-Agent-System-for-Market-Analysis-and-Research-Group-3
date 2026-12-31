@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import ReportView from './ReportView';
+import AiChatbot from "./components/AiChatbot";
+import { AudioSummaryButton, RiskProfileSelector } from "./components/DashboardAddons";
 
 const BASE = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000';
 
@@ -265,6 +267,7 @@ export default function Dashboard({ user, onLogout }) {
   const [history, setHistory] = useState([]);
   const [watchlist, setWatchlist] = useState([]);
   const [schema, setSchema] = useState(null);
+  const [riskProfile, setRiskProfile] = useState('Moderate');
 
   const T = theme === 'dark' ? DARK : LIGHT;
   const vars = Object.fromEntries(Object.entries(T).map(([k, v]) => [`--${k}`, v]));
@@ -377,6 +380,10 @@ export default function Dashboard({ user, onLogout }) {
             <small>AI-Powered Stock Research Using Specialized Agents</small>
           </div>
         </div>
+        <RiskProfileSelector value={riskProfile} onChange={setRiskProfile} />
+        <AudioSummaryButton
+          text={`Stock overview for ${result?.ticker || ticker}. Current risk profile is ${riskProfile}.`}
+        />
         <button className="dx-btn ghost" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
           {theme === 'dark' ? '☀ Light Mode' : '🌙 Dark Mode'}
         </button>
@@ -819,6 +826,14 @@ export default function Dashboard({ user, onLogout }) {
           )}
         </main>
       </div>
+
+      {/* Floating AI Analyst Chatbot */}
+      <AiChatbot
+        ticker={result?.ticker || ticker}
+        riskProfile={riskProfile}
+        reportContext={result}
+        apiBase={BASE}
+      />
     </div>
   );
 }

@@ -25,6 +25,7 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sess
 
 from multi_agent_graph import REQUIRED_AGENTS, research_graph
 
+
 # ======================= Settings =======================
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 from dotenv import load_dotenv
@@ -375,6 +376,8 @@ def _parse_optional_dt(val: str | None) -> datetime | None:
 
 # ======================= App and routes =======================
 app = FastAPI(title="Stock Research Analyst API")
+from features_router import router as features_router
+app.include_router(features_router)
 
 app.add_middleware(
     CORSMiddleware,

@@ -6,3 +6,11 @@ node_modules/
 *.db
 dist/
 *.bak
+
+.env
+*.db
+*.bak
+node_modules/
+__pycache__/
+add_llm.py
+fix_router.py

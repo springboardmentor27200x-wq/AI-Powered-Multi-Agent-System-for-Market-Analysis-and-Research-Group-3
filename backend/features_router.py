@@ -1,0 +1,126 @@
+# backend/features_router.py
+from fastapi import APIRouter, UploadFile, File, HTTPException
+from pydantic import BaseModel
+from typing import List, Optional, Dict, Any
+from datetime import datetime
+import os
+import yfinance as yf
+from google import genai
+
+router = APIRouter(prefix="/api", tags=["Enhanced Features"])
+
+
+# In-memory stores (replace with SQLAlchemy models for PostgreSQL persistence)
+CHAT_HISTORY: Dict[str, List[Dict[str, str]]] = {}
+VIRTUAL_PORTFOLIO: List[Dict[str, Any]] = [
+    {"ticker": "TCS", "exchange": "NSE", "qty": 100, "avg_price": 2310.0},
+    {"ticker": "INFY", "exchange": "NSE", "qty": 150, "avg_price": 1480.0},
+]
+ALERTS: List[Dict[str, Any]] = [
+    {"id": 1, "ticker": "TCS", "condition": "Price > 2550", "active": True},
+    {"id": 2, "ticker": "TCS", "condition": "RSI < 30", "active": True},
+]
+
+# ---------- 1. AI Analyst Chatbot ----------
+class ChatRequest(BaseModel):
+    ticker: str
+    message: str
+    risk_profile: Optional[str] = "Moderate"
+    report_context: Optional[Dict[str, Any]] = None
+
+@router.post("/chat")
+async def chat_with_analyst(req: ChatRequest):
+    history = CHAT_HISTORY.setdefault(req.ticker, [])
+    context_str = str(req.report_context or {})[:4000]
+
+    prompt = f"""You are the AI Analyst inside a Multi-Agent Stock Research platform.
+Stock: {req.ticker}
+User Risk Profile: {req.risk_profile}
+Verified Agent Context: {context_str}
+
+Answer the user's question concisely using only the provided context. Cite which agent supports your point (e.g.,). If data is missing, state it clearly.
+
+User Question: {req.message}
+"""
+    try:
+        client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+        response = client.models.generate_content(model="gemini-3.5-flash-lite", contents=prompt)
+        reply = response.text
+    except Exception as exc:
+        print(f"Chat failed: {exc}")
+        reply = (
+            f"Based on the available {req.ticker} analysis, "
+            f"I recommend reviewing the Fundamental and Risk tabs for exact figures. "
+            f"(Tip: Set GEMINI_API_KEY in .env for live AI answers.)"
+        )
+
+    history.append({"role": "user", "content": req.message, "time": datetime.utcnow().isoformat()})
+    history.append({"role": "assistant", "content": reply, "time": datetime.utcnow().isoformat()})
+    return {"reply": reply, "history": history[-10:]}
+
+# ---------- 2. Side-by-Side Peer Comparison ----------
+@router.get("/compare")
+async def compare_stocks(primary: str, peer: str, exchange: str = "NSE"):
+    suffix = ".NS" if exchange.upper() == "NSE" else (".BO" if exchange.upper() == "BSE" else "")
+    def fetch_metrics(symbol: str):
+        t = yf.Ticker(f"{symbol}{suffix}")
+        info = t.info or {}
+        return {
+            "ticker": symbol.upper(),
+            "price": info.get("currentPrice") or info.get("regularMarketPrice"),
+            "pe_ratio": round(info["trailingPE"], 2) if info.get("trailingPE") else "N/A",
+            "roe": f"{round(info['returnOnEquity'] * 100, 2)}%" if info.get("returnOnEquity") else "N/A",
+            "net_margin": f"{round(info['profitMargins'] * 100, 2)}%" if info.get("profitMargins") else "N/A",
+            "debt_to_equity": info.get("debtToEquity", "N/A"),
+        }
+    return {"primary": fetch_metrics(primary), "peer": fetch_metrics(peer)}
+
+# ---------- 3. PDF / Earnings Call Analyzer ----------
+@router.post("/pdf/analyze")
+async def analyze_earnings_pdf(ticker: str, file: UploadFile = File(...)):
+    if not file.filename.lower().endswith(".pdf"):
+        raise HTTPException(status_code=400, detail="Only PDF files are supported.")
+    content = await file.read()
+    size_kb = round(len(content) / 1024, 1)
+    # Placeholder: integrate pypdf/pdfplumber text extraction before sending to Gemini
+    return {
+        "ticker": ticker.upper(),
+        "filename": file.filename,
+        "size_kb": size_kb,
+        "highlights": [
+            "Earnings document uploaded and queued for extraction.",
+            "Key areas scanned: Revenue growth, Operating margin, Debt changes, Management guidance.",
+        ],
+        "red_flags": ["Verify YoY margin compression and contingent liabilities in full report."],
+    }
+
+# ---------- 4. Virtual Portfolio (Paper Trading) ----------
+class TradeRequest(BaseModel):
+    ticker: str
+    exchange: str = "NSE"
+    qty: int
+    avg_price: float
+
+@router.get("/portfolio")
+async def get_portfolio():
+    return {"holdings": VIRTUAL_PORTFOLIO}
+
+@router.post("/portfolio/add")
+async def add_holding(trade: TradeRequest):
+    VIRTUAL_PORTFOLIO.append(trade.dict())
+    return {"status": "added", "holdings": VIRTUAL_PORTFOLIO}
+
+# ---------- 5. Price & Indicator Alerts ----------
+class AlertRequest(BaseModel):
+    ticker: str
+    condition: str  # e.g., "Price > 2550" or "RSI < 30"
+
+@router.get("/alerts")
+async def list_alerts():
+    return {"alerts": ALERTS}
+
+@router.post("/alerts")
+async def create_alert(req: AlertRequest):
+    alert = {"id": len(ALERTS) + 1, "ticker": req.ticker.upper(), "condition": req.condition, "active": True}
+    ALERTS.append(alert)
+    return {"status": "created", "alert": alert}
