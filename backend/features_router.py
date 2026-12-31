@@ -77,24 +77,74 @@ async def compare_stocks(primary: str, peer: str, exchange: str = "NSE"):
             "debt_to_equity": info.get("debtToEquity", "N/A"),
         }
     return {"primary": fetch_metrics(primary), "peer": fetch_metrics(peer)}
-
 # ---------- 3. PDF / Earnings Call Analyzer ----------
 @router.post("/pdf/analyze")
 async def analyze_earnings_pdf(ticker: str, file: UploadFile = File(...)):
+    import json
+    from io import BytesIO
+    import os
+    from pypdf import PdfReader
+
     if not file.filename.lower().endswith(".pdf"):
         raise HTTPException(status_code=400, detail="Only PDF files are supported.")
+
     content = await file.read()
     size_kb = round(len(content) / 1024, 1)
-    # Placeholder: integrate pypdf/pdfplumber text extraction before sending to Gemini
+
+    try:
+        reader = PdfReader(BytesIO(content))
+        text = "\n".join(page.extract_text() or "" for page in reader.pages[:10]).strip()
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Could not read PDF: {str(e)}")
+
+    if not text:
+        return {
+            "ticker": ticker.upper(),
+            "filename": file.filename,
+            "size_kb": size_kb,
+            "highlights": ["No readable text found in this PDF (it may be scanned/image-only)."],
+            "red_flags": ["Upload a text-based earnings report or PDF for AI extraction."],
+        }
+
+    api_key = os.getenv("GEMINI_API_KEY")
+    if api_key:
+        try:
+            from google import genai
+            client = genai.Client(api_key=api_key)
+            prompt = (
+                f"Analyze this earnings report / PDF for {ticker.upper()}. "
+                "Respond strictly in JSON with keys: "
+                "\"highlights\" (list of 3-4 short bullet strings) and "
+                "\"red_flags\" (list of 2-3 short bullet strings).\n\n"
+                f"TEXT:\n{text[:6000]}"
+            )
+            resp = client.models.generate_content(
+                model="gemini-2.5-flash",
+                contents=prompt,
+            )
+            raw = resp.text.strip().strip("`")
+            if raw.startswith("json"):
+                raw = raw[4:].strip()
+            parsed = json.loads(raw)
+            return {
+                "ticker": ticker.upper(),
+                "filename": file.filename,
+                "size_kb": size_kb,
+                "highlights": parsed.get("highlights", []),
+                "red_flags": parsed.get("red_flags", []),
+            }
+        except Exception:
+            pass
+
     return {
         "ticker": ticker.upper(),
         "filename": file.filename,
         "size_kb": size_kb,
         "highlights": [
-            "Earnings document uploaded and queued for extraction.",
-            "Key areas scanned: Revenue growth, Operating margin, Debt changes, Management guidance.",
+            f"Successfully parsed {len(reader.pages)} page(s) ({size_kb} KB).",
+            "Preview: " + text[:180].replace("\n", " ") + "...",
         ],
-        "red_flags": ["Verify YoY margin compression and contingent liabilities in full report."],
+        "red_flags": ["Set GEMINI_API_KEY on backend for full AI-powered red-flag detection."],
     }
 
 # ---------- 4. Virtual Portfolio (Paper Trading) ----------
