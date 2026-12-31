@@ -51,14 +51,24 @@ export default function LandingPage() {
         >
           StockSage
         </Typography>
-        <Button
-          variant="contained"
-          size="small"
-          onClick={() => navigate('/search')}
-          sx={{ px: 2.5, py: 0.8, fontSize: '0.85rem' }}
-        >
-          Get Started
-        </Button>
+        <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center' }}>
+          <Button
+            variant="outlined"
+            size="small"
+            onClick={() => navigate('/login')}
+            sx={{ px: 2.5, py: 0.8, fontSize: '0.85rem', borderColor: '#cbd5e1', color: 'text.primary' }}
+          >
+            Log in
+          </Button>
+          <Button
+            variant="contained"
+            size="small"
+            onClick={() => navigate('/search')}
+            sx={{ px: 2.5, py: 0.8, fontSize: '0.85rem' }}
+          >
+            Try it out
+          </Button>
+        </Box>
       </Box>
 
       {/* Hero */}
@@ -115,15 +125,15 @@ export default function LandingPage() {
             onClick={() => navigate('/search')}
             sx={{ px: 5, py: 1.5, fontSize: '1rem' }}
           >
-            Start researching
+            Try it out
           </Button>
           <Button
             variant="outlined"
             size="large"
-            sx={{ px: 5, py: 1.5, fontSize: '1rem', borderColor: '#cbd5e1', color: 'text.secondary' }}
-            onClick={() => navigate('/search')}
+            sx={{ px: 5, py: 1.5, fontSize: '1rem', borderColor: '#cbd5e1', color: 'text.primary' }}
+            onClick={() => navigate('/login')}
           >
-            See a demo
+            Log in
           </Button>
         </Box>
 
