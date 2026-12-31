@@ -248,6 +248,67 @@ function ScenarioChart({ rows, lowBand, highBand, cur }) {
   );
 }
 
+function VolumeChart({ rows = [] }) {
+  if (!rows.length) return null;
+  const maxVol = Math.max(...rows.map((r) => Number(r.volume) || 0), 1);
+  return (
+    <div className="dx-card">
+      <h3>
+        <span>Volume Profile</span>
+        <span className="dx-muted">Max: {short(maxVol)}</span>
+      </h3>
+      <svg viewBox="0 0 760 110" preserveAspectRatio="none" style={{ width: '100%', height: 110 }}>
+        {rows.map((r, i) => {
+          const h = ((Number(r.volume) || 0) / maxVol) * 98;
+          const x = (i / Math.max(rows.length, 1)) * 760;
+          const w = Math.max(760 / Math.max(rows.length, 1) - 1, 1);
+          const up = i === 0 || r.close >= rows[i - 1].close;
+          return (
+            <rect
+              key={r.date || i}
+              x={x}
+              y={104 - h}
+              width={w}
+              height={h}
+              fill={up ? 'var(--green)' : 'var(--red)'}
+              opacity="0.7"
+            />
+          );
+        })}
+      </svg>
+      <div className="dx-row" style={{ marginTop: 4 }}>
+        <span className="dx-muted">{rows[0]?.date}</span>
+        <span className="dx-muted">{rows.length} Sessions</span>
+        <span className="dx-muted">{rows[rows.length - 1]?.date}</span>
+      </div>
+    </div>
+  );
+}
+
+function AgentSummaryCard({ title, agent }) {
+  if (!agent) return null;
+  return (
+    <div className="dx-card">
+      <h3>
+        <span>{title}</span>
+        <Badge label={agent.label} />
+      </h3>
+      {agent.summary && (
+        <p style={{ margin: '0 0 8px', fontSize: 12.5, color: 'var(--soft)', lineHeight: 1.5 }}>
+          {agent.summary}
+        </p>
+      )}
+      {(agent.insights || []).length > 0 && (
+        <ul className="dx-list">
+          {agent.insights.map((x, i) => (
+            <li key={i}>• {x}</li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 export default function Dashboard({ user, onLogout }) {
   const token = localStorage.getItem('token') || '';
   let email = 'user';
@@ -568,7 +629,7 @@ export default function Dashboard({ user, onLogout }) {
             ))}
           </div>
 
-          {/* TAB 1: MARKET DATA (Reference Screenshot Layout) */}
+          {/* TAB 1: MARKET DATA */}
           {tab === 'market' && (
             <>
               <div className="dx-overview-grid">
@@ -642,7 +703,7 @@ export default function Dashboard({ user, onLogout }) {
                 </div>
               </div>
 
-              {/* Bottom Grid: Chart + Quick Compare & Active Alerts */}
+              {/* Price Chart + Quick Compare & Active Alerts */}
               {last && (
                 <div className="dx-chart-grid">
                   <Chart
@@ -700,53 +761,96 @@ export default function Dashboard({ user, onLogout }) {
                   </div>
                 </div>
               )}
+
+              {/* Volume Profile Bar Chart */}
+              {rows.length > 0 && <VolumeChart rows={rows} />}
+
+              {/* Historical OHLCV Data Table */}
+              {rows.length > 0 && (
+                <div className="dx-card">
+                  <h3>
+                    <span>Historical OHLCV Data ({result?.ticker || ticker})</span>
+                    <span className="dx-muted">{rows.length} Records (Showing latest 60)</span>
+                  </h3>
+                  <div className="dx-tbl-wrap">
+                    <table className="dx-tbl">
+                      <thead>
+                        <tr>
+                          <th className="left">Date</th>
+                          <th>Open</th>
+                          <th>High</th>
+                          <th>Low</th>
+                          <th>Close</th>
+                          <th>Volume</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {[...rows].reverse().slice(0, 60).map((r) => (
+                          <tr key={r.date}>
+                            <td className="left">{r.date}</td>
+                            <td>{cur}{fmt(r.open)}</td>
+                            <td>{cur}{fmt(r.high)}</td>
+                            <td>{cur}{fmt(r.low)}</td>
+                            <td style={{ fontWeight: 700, color: 'var(--cyan)' }}>{cur}{fmt(r.close)}</td>
+                            <td>{short(r.volume)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
             </>
           )}
 
           {/* TAB 2: FUNDAMENTAL & PEER MATRIX */}
           {tab === 'fundamental' && result && agents.fundamental && (
-            <div className="dx-card">
-              <h3><span>Peer Benchmark Comparison Matrix</span><Badge label={agents.fundamental.label} /></h3>
-              {peers.length > 0 ? (
-                <div className="dx-tbl-wrap">
-                  <table className="dx-tbl">
-                    <thead>
-                      <tr>
-                        <th className="left">Company</th>
-                        <th className="left">Ticker</th>
-                        <th>P/E</th>
-                        <th>P/B</th>
-                        <th>ROE (%)</th>
-                        <th>Net Margin (%)</th>
-                        <th>Debt/Eq</th>
-                        <th>Rev Growth</th>
-                        <th>Rank</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {peers.map((p) => (
-                        <tr key={p.ticker} className={p.is_target ? 'target' : ''}>
-                          <td className="left">{p.company}</td>
-                          <td className="left">{p.ticker}</td>
-                          <td>{p.pe_ratio ?? 'N/A'}</td>
-                          <td>{p.pb_ratio ?? 'N/A'}</td>
-                          <td>{p.roe_pct != null ? `${p.roe_pct}%` : 'N/A'}</td>
-                          <td>{p.net_margin_pct != null ? `${p.net_margin_pct}%` : 'N/A'}</td>
-                          <td>{p.debt_to_equity ?? 'N/A'}</td>
-                          <td>{p.rev_growth_pct != null ? `${p.rev_growth_pct}%` : 'N/A'}</td>
-                          <td>#{p.rank}</td>
+            <>
+              <AgentSummaryCard title="Fundamental Agent Summary & Insights" agent={agents.fundamental} />
+              <div className="dx-card">
+                <h3><span>Peer Benchmark Comparison Matrix</span><Badge label={agents.fundamental.label} /></h3>
+                {peers.length > 0 ? (
+                  <div className="dx-tbl-wrap">
+                    <table className="dx-tbl">
+                      <thead>
+                        <tr>
+                          <th className="left">Company</th>
+                          <th className="left">Ticker</th>
+                          <th>P/E</th>
+                          <th>P/B</th>
+                          <th>ROE (%)</th>
+                          <th>Net Margin (%)</th>
+                          <th>Debt/Eq</th>
+                          <th>Rev Growth</th>
+                          <th>Rank</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              ) : <p className="dx-muted">Peer data unavailable for {result.ticker}.</p>}
-            </div>
+                      </thead>
+                      <tbody>
+                        {peers.map((p) => (
+                          <tr key={p.ticker} className={p.is_target ? 'target' : ''}>
+                            <td className="left">{p.company}</td>
+                            <td className="left">{p.ticker}</td>
+                            <td>{p.pe_ratio ?? 'N/A'}</td>
+                            <td>{p.pb_ratio ?? 'N/A'}</td>
+                            <td>{p.roe_pct != null ? `${p.roe_pct}%` : 'N/A'}</td>
+                            <td>{p.net_margin_pct != null ? `${p.net_margin_pct}%` : 'N/A'}</td>
+                            <td>{p.debt_to_equity ?? 'N/A'}</td>
+                            <td>{p.rev_growth_pct != null ? `${p.rev_growth_pct}%` : 'N/A'}</td>
+                            <td>#{p.rank}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : <p className="dx-muted">Peer data unavailable for {result.ticker}.</p>}
+              </div>
+            </>
           )}
 
           {/* TAB 3: TECHNICAL */}
           {tab === 'technical' && result && agents.technical && (
             <>
+              <AgentSummaryCard title="Technical Agent Summary & Insights" agent={agents.technical} />
               <div className="dx-kpis">
                 {Object.entries(agents.technical.metrics || {}).map(([k, v]) => (
                   <div key={k} className="dx-kpi">
@@ -767,21 +871,24 @@ export default function Dashboard({ user, onLogout }) {
 
           {/* TAB 4: NEWS */}
           {tab === 'news' && result && agents.news && (
-            <div className="dx-card">
-              <h3><span>Latest Articles & Sentiment</span><Badge label={agents.news.label} /></h3>
-              <ul className="dx-list">
-                {newsArticles.map((a) => (
-                  <li key={a.url}>
-                    <div className="dx-row">
-                      <a className="dx-link" href={a.url} target="_blank" rel="noreferrer">{a.title}</a>
-                      <Badge label={a.sentiment} />
-                    </div>
-                    <span className="dx-muted">{a.source} • {a.date}</span>
-                  </li>
-                ))}
-                {!newsArticles.length && <li>No recent articles found.</li>}
-              </ul>
-            </div>
+            <>
+              <AgentSummaryCard title="News & Sentiment Agent Summary" agent={agents.news} />
+              <div className="dx-card">
+                <h3><span>Latest Articles & Sentiment</span><Badge label={agents.news.label} /></h3>
+                <ul className="dx-list">
+                  {newsArticles.map((a) => (
+                    <li key={a.url}>
+                      <div className="dx-row">
+                        <a className="dx-link" href={a.url} target="_blank" rel="noreferrer">{a.title}</a>
+                        <Badge label={a.sentiment} />
+                      </div>
+                      <span className="dx-muted">{a.source} • {a.date}</span>
+                    </li>
+                  ))}
+                  {!newsArticles.length && <li>No recent articles found.</li>}
+                </ul>
+              </div>
+            </>
           )}
 
           {/* TAB 5: RISK */}
@@ -922,19 +1029,39 @@ export default function Dashboard({ user, onLogout }) {
             </div>
           )}
 
-          {/* TAB 11: DATABASE */}
+          {/* TAB 11: DATABASE & SUPERVISOR TRACE */}
           {tab === 'db' && (
-            <div className="dx-card">
-              <h3>Database Schema Status ({schema?.database || 'loading'})</h3>
-              <div className="dx-kpis" style={{ marginTop: 10 }}>
-                {(schema?.tables || []).map((tb) => (
-                  <div key={tb.name} className="dx-kpi">
-                    <div className="lbl">{tb.name}</div>
-                    <div className="val">{tb.row_count} rows</div>
-                  </div>
-                ))}
+            <>
+              <div className="dx-card">
+                <h3>Supervisor Agent Execution Trace ({result?.ticker || ticker})</h3>
+                <ul className="dx-list">
+                  {AGENTS.map(([id, label]) => {
+                    const a = agents[id];
+                    return (
+                      <li key={id} className="dx-row">
+                        <span><b>{label}</b></span>
+                        <Badge label={a?.status === 'success' ? 'positive' : a?.status || 'pending'} />
+                      </li>
+                    );
+                  })}
+                </ul>
               </div>
-            </div>
+
+              <div className="dx-card">
+                <h3>Database Schema Status ({schema?.database || 'loading'})</h3>
+                <div className="dx-kpis" style={{ marginTop: 10 }}>
+                  {(schema?.tables || []).map((tb) => (
+                    <div key={tb.name} className="dx-kpi">
+                      <div className="lbl">{tb.name}</div>
+                      <div className="val">{tb.row_count} rows</div>
+                      {tb.columns && (
+                        <div className="sub">{tb.columns.slice(0, 6).join(', ')}{tb.columns.length > 6 ? '…' : ''}</div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </>
           )}
         </main>
       </div>
