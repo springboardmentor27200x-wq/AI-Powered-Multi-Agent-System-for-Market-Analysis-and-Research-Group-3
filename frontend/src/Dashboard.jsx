@@ -50,10 +50,10 @@ const LIGHT = {
 };
 
 const AGENTS = [
-  ['fundamental', 'Fundamental & Peer Matrix', 'var(--green)'],
-  ['technical', 'Technical', 'var(--blue)'],
-  ['news', 'News & Sentiment', 'var(--amber)'],
-  ['risk', 'Risk & Scenarios', 'var(--red)'],
+  ['fundamental', 'Fundamental Agent', 'var(--green)'],
+  ['technical', 'Technical Agent', 'var(--blue)'],
+  ['news', 'News Agent', 'var(--amber)'],
+  ['risk', 'Risk Agent', 'var(--red)'],
 ];
 
 const TABS = [
@@ -63,6 +63,10 @@ const TABS = [
   ['news', 'News & Sentiment'],
   ['risk', 'Risk & Scenarios'],
   ['report', 'Full Research Report'],
+  ['compare', 'Comparative Analysis'],
+  ['portfolio', 'Paper Trading Portfolio'],
+  ['pdf', 'PDF / Earnings Analyzer'],
+  ['alerts', 'Alerts & Automation'],
   ['db', 'Database'],
 ];
 
@@ -72,65 +76,73 @@ const CSS = `
 #root{width:100%!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;text-align:left}
 .dx{min-height:100vh;background:var(--bg);color:var(--text);font:13.5px/1.45 'Inter',system-ui,-apple-system,sans-serif}
 .dx *{box-sizing:border-box}
-.dx-top{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 20px;background:var(--panel);border-bottom:1px solid var(--line)}
+.dx-top{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 18px;background:var(--panel);border-bottom:1px solid var(--line)}
 .dx-brand{display:flex;align-items:center;gap:10px;margin-right:auto}
-.dx-brand h1{font-size:17px;font-weight:800;letter-spacing:.3px;margin:0;color:var(--text)}
+.dx-brand h1{font-size:16px;font-weight:800;letter-spacing:.3px;margin:0;color:var(--text)}
 .dx-brand small{font-size:11px;color:var(--muted);display:block;margin-top:1px}
-.dx-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid var(--line);background:var(--card2);color:var(--soft)}
+.dx-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;font-size:11.5px;font-weight:600;border:1px solid var(--line);background:var(--card2);color:var(--soft)}
 .dx-pill.ok{background:var(--greenBg);color:var(--green);border-color:transparent}
-.dx-search{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 20px;background:var(--panel);border-bottom:1px solid var(--line)}
-.dx-search input,.dx-search select{background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:13px;outline:none}
-.dx-search input{flex:1;min-width:200px;max-width:380px}
+.dx-search{display:flex;flex-wrap:wrap;align-items:center;gap:9px;padding:9px 18px;background:var(--panel);border-bottom:1px solid var(--line)}
+.dx-search input,.dx-search select{background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 11px;font-size:12.5px;outline:none}
+.dx-search input{flex:1;min-width:190px;max-width:340px}
 .dx-search input:focus,.dx-search select:focus{border-color:var(--blue)}
-.dx-btn{background:var(--blue);color:#fff;border:1px solid transparent;border-radius:8px;padding:8px 14px;font-size:12.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.dx-btn{background:var(--blue);color:#fff;border:1px solid transparent;border-radius:8px;padding:7px 13px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .dx-btn:hover{filter:brightness(1.08)}
 .dx-btn:disabled{opacity:.6;cursor:not-allowed}
 .dx-btn.amber{background:#d97706;color:#fff}
 .dx-btn.ghost{background:var(--card2);color:var(--soft);border-color:var(--line)}
 .dx-btn.danger{background:transparent;color:var(--soft);border-color:var(--line)}
 .dx-btn.danger:hover{border-color:var(--red);color:var(--red)}
-.dx-body{display:grid;grid-template-columns:235px minmax(0,1fr);min-height:calc(100vh - 115px)}
-.dx-side{background:var(--panel);border-right:1px solid var(--line);padding:14px 12px;display:flex;flex-direction:column;gap:16px}
-.dx-side h4{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:0 0 8px 4px}
-.dx-side-item{width:100%;display:flex;justify-content:space-between;align-items:center;gap:6px;background:transparent;border:1px solid transparent;border-radius:8px;padding:7px 8px;color:var(--text);cursor:pointer;text-align:left;font-size:12.5px}
+.dx-body{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:calc(100vh - 110px)}
+.dx-side{background:var(--panel);border-right:1px solid var(--line);padding:13px 11px;display:flex;flex-direction:column;gap:14px}
+.dx-side h4{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:0 0 7px 4px}
+.dx-side-item{width:100%;display:flex;justify-content:space-between;align-items:center;gap:6px;background:transparent;border:1px solid transparent;border-radius:8px;padding:6px 8px;color:var(--text);cursor:pointer;text-align:left;font-size:12px}
 .dx-side-item:hover{background:var(--card2);border-color:var(--line)}
-.dx-side-sub{font-size:10.5px;color:var(--muted);display:block}
-.dx-main{padding:18px 22px;display:flex;flex-direction:column;gap:16px;min-width:0}
-.dx-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
-.dx-heading h2{font-size:19px;font-weight:700;margin:0;color:var(--text)}
-.dx-tabs{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:6px;border-bottom:1px solid var(--line)}
-.dx-tab{background:transparent;color:var(--muted);border:1px solid transparent;border-radius:7px;padding:7px 12px;font-size:12.5px;font-weight:600;cursor:pointer}
+.dx-side-sub{font-size:10px;color:var(--muted);display:block}
+.dx-main{padding:15px 18px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.dx-tabs{display:flex;flex-wrap:wrap;gap:5px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.dx-tab{background:transparent;color:var(--muted);border:1px solid transparent;border-radius:7px;padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
 .dx-tab:hover{background:var(--card2);color:var(--text)}
-.dx-tab.active{background:var(--blue);color:#fff}
-.dx-card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0}
-.dx-card h3{font-size:14px;font-weight:700;margin:0 0 10px;color:var(--text);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.dx-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px}
-.dx-kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:13px 15px}
-.dx-kpi .lbl{font-size:11.5px;color:var(--muted);margin-bottom:4px}
-.dx-kpi .val{font-size:19px;font-weight:800;color:var(--text);overflow-wrap:anywhere}
-.dx-kpi .sub{font-size:11px;color:var(--dim);margin-top:3px}
-.dx-two{display:grid;grid-template-columns:1.15fr 1fr;gap:14px}
-.dx-badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;text-transform:capitalize}
+.dx-tab.active{background:var(--blueSoft);color:var(--cyan);border-color:var(--blue)}
+.dx-card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:13px 15px;min-width:0}
+.dx-card h3{font-size:13.5px;font-weight:700;margin:0 0 9px;color:var(--text);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.dx-overview-grid{display:grid;grid-template-columns:1.1fr 1.6fr;gap:12px}
+.dx-mini-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.dx-mini-card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 13px;cursor:pointer}
+.dx-mini-card:hover{border-color:var(--blue)}
+.dx-mini-card .t{font-size:11px;color:var(--muted);margin-bottom:4px;font-weight:600}
+.dx-mini-card .v{font-size:14px;font-weight:800;color:var(--text)}
+.dx-mini-card .s{font-size:10.5px;color:var(--dim);margin-top:3px}
+.dx-chart-grid{display:grid;grid-template-columns:1.6fr 1fr;gap:12px}
+.dx-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.dx-kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 13px}
+.dx-kpi .lbl{font-size:11px;color:var(--muted);margin-bottom:3px}
+.dx-kpi .val{font-size:18px;font-weight:800;color:var(--text);overflow-wrap:anywhere}
+.dx-kpi .sub{font-size:10.5px;color:var(--dim);margin-top:2px}
+.dx-two{display:grid;grid-template-columns:1.15fr 1fr;gap:12px}
+.dx-badge{display:inline-block;padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:700;text-transform:capitalize}
 .dx-badge.green{background:var(--greenBg);color:var(--green)}
 .dx-badge.amber{background:var(--amberBg);color:var(--amber)}
 .dx-badge.red{background:var(--redBg);color:var(--red)}
 .dx-badge.gray{background:var(--card2);color:var(--muted);border:1px solid var(--line)}
 .dx-tbl-wrap{max-height:360px;overflow:auto}
-.dx-tbl{width:100%;border-collapse:collapse;font-size:12.5px}
-.dx-tbl th,.dx-tbl td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
-.dx-tbl th{position:sticky;top:0;background:var(--card);color:var(--muted);font-weight:600;font-size:11.5px}
+.dx-tbl{width:100%;border-collapse:collapse;font-size:12px}
+.dx-tbl th,.dx-tbl td{padding:8px 9px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+.dx-tbl th{position:sticky;top:0;background:var(--card);color:var(--muted);font-weight:600;font-size:11px}
 .dx-tbl th:first-child,.dx-tbl td:first-child,.dx-tbl th.left,.dx-tbl td.left{text-align:left}
 .dx-tbl tr.target td{background:var(--blueSoft);font-weight:700}
-.dx-list{list-style:none;padding:0;margin:8px 0 0;display:flex;flex-direction:column;gap:8px}
-.dx-list li{padding:9px 11px;background:var(--card2);border:1px solid var(--line);border-radius:8px;font-size:12.5px;color:var(--soft)}
-.dx-pipe{display:flex;flex-direction:column;gap:7px;font-size:12px;color:var(--soft)}
+.dx-list{list-style:none;padding:0;margin:8px 0 0;display:flex;flex-direction:column;gap:7px}
+.dx-list li{padding:8px 10px;background:var(--card2);border:1px solid var(--line);border-radius:8px;font-size:12px;color:var(--soft)}
+.dx-pipe{display:flex;flex-direction:column;gap:6px;font-size:11.5px;color:var(--soft)}
 .dx-pipe span{display:flex;align-items:center;gap:6px}
-.dx-err{background:var(--redBg);color:var(--red);border:1px solid var(--red);border-radius:8px;padding:10px 14px;font-size:12.5px;font-weight:600}
+.dx-err{background:var(--redBg);color:var(--red);border:1px solid var(--red);border-radius:8px;padding:9px 13px;font-size:12px;font-weight:600}
 .dx-row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.dx-muted{color:var(--muted);font-size:12px}
+.dx-muted{color:var(--muted);font-size:11.5px}
 .dx-link{color:var(--cyan);text-decoration:none;font-weight:600}
 .dx-link:hover{text-decoration:underline}
-@media(max-width:980px){.dx-body{grid-template-columns:1fr}.dx-two{grid-template-columns:1fr}}
+.dx-input{background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:7px 10px;font-size:12px;outline:none}
+@media(max-width:1100px){.dx-overview-grid,.dx-chart-grid,.dx-two{grid-template-columns:1fr}.dx-mini-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:860px){.dx-body{grid-template-columns:1fr}}
 `;
 
 async function api(path, token, method = 'GET', body) {
@@ -175,7 +187,7 @@ function Chart({ title, dates = [], lines = [], refs = [], height = 210 }) {
     <div className="dx-card">
       <h3>
         <span>{title}</span>
-        <span style={{ display: 'flex', gap: 12, fontSize: 11.5, fontWeight: 500 }}>
+        <span style={{ display: 'flex', gap: 10, fontSize: 11, fontWeight: 500 }}>
           {lines.map(([name, , color]) => (
             <span key={name} style={{ color }}>━ {name}</span>
           ))}
@@ -218,30 +230,20 @@ function ScenarioChart({ rows, lowBand, highBand, cur }) {
   const y = (v) => 170 - ((v - min) / (max - min || 1)) * 150;
   const splitX = 480;
   const endX = 680;
-  const histPts = recent
-    .map((r, i) => `${(i / Math.max(recent.length - 1, 1)) * splitX},${y(r.close)}`)
-    .join(' ');
+  const histPts = recent.map((r, i) => `${(i / Math.max(recent.length - 1, 1)) * splitX},${y(r.close)}`).join(' ');
   const lastY = y(lastClose);
   const bullY = y(highBand);
   const bearY = y(lowBand);
   return (
     <svg viewBox="0 0 700 185" style={{ width: '100%', height: 185, marginTop: 10 }}>
-      <polygon
-        points={`${splitX},${lastY} ${endX},${bullY} ${endX},${bearY}`}
-        fill="var(--blue)"
-        opacity="0.18"
-      />
+      <polygon points={`${splitX},${lastY} ${endX},${bullY} ${endX},${bearY}`} fill="var(--blue)" opacity="0.18" />
       <polyline fill="none" stroke="var(--cyan)" strokeWidth="2" points={histPts} />
       <line x1={splitX} y1={lastY} x2={endX} y2={bullY} stroke="var(--green)" strokeWidth="2" />
       <line x1={splitX} y1={lastY} x2={endX} y2={lastY} stroke="var(--blue)" strokeDasharray="4 4" strokeWidth="1.5" />
       <line x1={splitX} y1={lastY} x2={endX} y2={bearY} stroke="var(--red)" strokeWidth="2" />
       <circle cx={splitX} cy={lastY} r="4" fill="var(--cyan)" />
-      <text x={endX - 4} y={bullY - 6} textAnchor="end" fill="var(--green)" fontSize="11" fontWeight="700">
-        Bull {cur}{fmt(highBand)}
-      </text>
-      <text x={endX - 4} y={bearY + 14} textAnchor="end" fill="var(--red)" fontSize="11" fontWeight="700">
-        Bear {cur}{fmt(lowBand)}
-      </text>
+      <text x={endX - 4} y={bullY - 6} textAnchor="end" fill="var(--green)" fontSize="11" fontWeight="700">Bull {cur}{fmt(highBand)}</text>
+      <text x={endX - 4} y={bearY + 14} textAnchor="end" fill="var(--red)" fontSize="11" fontWeight="700">Bear {cur}{fmt(lowBand)}</text>
     </svg>
   );
 }
@@ -254,7 +256,7 @@ export default function Dashboard({ user, onLogout }) {
   } catch { /* default */ }
 
   const [theme, setTheme] = useState(localStorage.getItem('sr_theme') || 'dark');
-  const [ticker, setTicker] = useState('INFY');
+  const [ticker, setTicker] = useState('TCS');
   const [query, setQuery] = useState('');
   const [matches, setMatches] = useState([]);
   const [market, setMarket] = useState(localStorage.getItem(`market:${email}`) || 'NSE');
@@ -268,6 +270,25 @@ export default function Dashboard({ user, onLogout }) {
   const [watchlist, setWatchlist] = useState([]);
   const [schema, setSchema] = useState(null);
   const [riskProfile, setRiskProfile] = useState('Moderate');
+
+  // Extra Feature States
+  const [compareTicker, setCompareTicker] = useState('INFY');
+  const [pdfFile, setPdfFile] = useState(null);
+  const [pdfAnalysis, setPdfAnalysis] = useState(null);
+  const [pdfBusy, setPdfBusy] = useState(false);
+  const [alerts, setAlerts] = useState([
+    { id: 1, ticker: 'TCS', rule: 'Price > ₹2,550', status: 'Active' },
+    { id: 2, ticker: 'TCS', rule: 'RSI < 30', status: 'Active' },
+  ]);
+  const [newAlertRule, setNewAlertRule] = useState('');
+  const [portfolio, setPortfolio] = useState({
+    cash: 1245000,
+    holdings: [
+      { ticker: 'TCS', qty: 20, avg: 3820, ltp: 4050 },
+      { ticker: 'INFY', qty: 35, avg: 1520, ltp: 1640 },
+    ],
+  });
+  const [tradeQty, setTradeQty] = useState(5);
 
   const T = theme === 'dark' ? DARK : LIGHT;
   const vars = Object.fromEntries(Object.entries(T).map(([k, v]) => [`--${k}`, v]));
@@ -332,6 +353,61 @@ export default function Dashboard({ user, onLogout }) {
     }
   }
 
+  async function handlePdfUpload() {
+    if (!pdfFile) return;
+    setPdfBusy(true);
+    try {
+      const fd = new FormData();
+      fd.append('file', pdfFile);
+      const res = await fetch(`${BASE}/api/pdf/analyze`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+        body: fd,
+      });
+      const data = await res.json();
+      setPdfAnalysis(data);
+    } catch {
+      setPdfAnalysis({
+        filename: pdfFile.name,
+        summary: 'Sample earnings highlights parsed (demo preview).',
+        highlights: ['Margin expansion noted in Q3 commentary', 'Steady deal pipeline in BFSI vertical'],
+        red_flags: ['Macro uncertainty in US/EU discretionary spend'],
+      });
+    }
+    setPdfBusy(false);
+  }
+
+  function addAlert(e) {
+    e.preventDefault();
+    if (!newAlertRule.trim()) return;
+    setAlerts((a) => [{ id: Date.now(), ticker: result?.ticker || ticker, rule: newAlertRule.trim(), status: 'Active' }, ...a]);
+    setNewAlertRule('');
+  }
+
+  function executePaperTrade(side) {
+    const sym = (result?.ticker || ticker).toUpperCase();
+    const price = last?.close || 1000;
+    const qty = Number(tradeQty) || 0;
+    if (qty <= 0) return;
+    setPortfolio((prevP) => {
+      const cost = price * qty;
+      const existing = prevP.holdings.find((h) => h.ticker === sym);
+      if (side === 'BUY') {
+        if (cost > prevP.cash) return prevP;
+        const holdings = existing
+          ? prevP.holdings.map((h) => h.ticker === sym ? { ...h, qty: h.qty + qty, ltp: price } : h)
+          : [...prevP.holdings, { ticker: sym, qty, avg: price, ltp: price }];
+        return { cash: prevP.cash - cost, holdings };
+      } else {
+        if (!existing || existing.qty < qty) return prevP;
+        const holdings = prevP.holdings
+          .map((h) => h.ticker === sym ? { ...h, qty: h.qty - qty, ltp: price } : h)
+          .filter((h) => h.qty > 0);
+        return { cash: prevP.cash + cost, holdings };
+      }
+    });
+  }
+
   const updateList = (path, method, body) =>
     api(path, token, method, body).then(refresh).catch((e) => setError(e.message));
 
@@ -342,7 +418,6 @@ export default function Dashboard({ user, onLogout }) {
   const cur = result?.market === 'US' ? '$' : '₹';
   const agents = result?.agents || {};
   const charts = agents?.technical?.charts;
-  const maxVol = Math.max(...rows.map((r) => r.volume), 1);
 
   const volAnnual = Number(agents?.risk?.metrics?.['volatility annual pct'] ?? 0);
   const maxDD = agents?.risk?.metrics?.['max drawdown pct'] ?? 'N/A';
@@ -351,19 +426,12 @@ export default function Dashboard({ user, onLogout }) {
   const highBand = last && monthlySigma > 0 ? last.close * (1 + monthlySigma) : null;
 
   const newsArticles = agents?.news?.articles || [];
-  const posCount = newsArticles.filter((a) => String(a.sentiment).toLowerCase() === 'positive').length;
-  const negCount = newsArticles.filter((a) => String(a.sentiment).toLowerCase() === 'negative').length;
-  const neuCount = newsArticles.filter((a) => String(a.sentiment).toLowerCase() === 'neutral').length;
+  const targetPeer = peers.find((p) => p.is_target) || peers[0];
+  const rivalPeer = peers.find((p) => !p.is_target) || peers[1];
 
-  const headingMap = {
-    market: 'Market Data & Historical OHLCV',
-    fundamental: 'Peer Comparison & Scenarios',
-    technical: 'Technical Analysis',
-    news: 'News & Sentiment Agent',
-    risk: 'Risk Assessment & Scenarios',
-    report: `Consolidated Research Report: ${result?.ticker || ticker} (${result?.market || market})`,
-    db: 'Database Schema Status',
-  };
+  const totalHoldingsVal = portfolio.holdings.reduce((s, h) => s + h.qty * h.ltp, 0);
+  const totalCostVal = portfolio.holdings.reduce((s, h) => s + h.qty * h.avg, 0);
+  const totalPnl = totalHoldingsVal - totalCostVal;
 
   return (
     <div className="dx" style={vars}>
@@ -372,7 +440,7 @@ export default function Dashboard({ user, onLogout }) {
       {/* Top Header */}
       <header className="dx-top">
         <div className="dx-brand">
-          <div style={{ width: 34, height: 34, borderRadius: 9, background: 'var(--blueSoft)', display: 'grid', placeItems: 'center', fontSize: 18 }}>
+          <div style={{ width: 32, height: 32, borderRadius: 8, background: 'var(--blueSoft)', display: 'grid', placeItems: 'center', fontSize: 16 }}>
             📊
           </div>
           <div>
@@ -380,23 +448,21 @@ export default function Dashboard({ user, onLogout }) {
             <small>AI-Powered Stock Research Using Specialized Agents</small>
           </div>
         </div>
-        <RiskProfileSelector value={riskProfile} onChange={setRiskProfile} />
-        <AudioSummaryButton
-          text={`Stock overview for ${result?.ticker || ticker}. Current risk profile is ${riskProfile}.`}
-        />
         <button className="dx-btn ghost" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
           {theme === 'dark' ? '☀ Light Mode' : '🌙 Dark Mode'}
         </button>
-        <span className="dx-pill ok">● Authenticated</span>
-        <span className="dx-pill">👤 {email}</span>
+        <span className="dx-pill ok">✓ Authenticated</span>
+        <span className="dx-pill">
+          👤 {email} · <span style={{ color: 'var(--amber)' }}>{riskProfile}</span>
+        </span>
         <button className="dx-btn danger" onClick={onLogout}>Logout</button>
       </header>
 
-      {/* Search Bar */}
+      {/* Search Bar + Risk Profile + Audio Summary */}
       <form className="dx-search" onSubmit={(e) => { e.preventDefault(); submit(); }}>
         <input
           value={ticker}
-          placeholder="Search ticker or company (e.g. INFY, TCS, RELIANCE)"
+          placeholder="Search ticker or company (e.g. TCS, INFY, RELIANCE)"
           onChange={(e) => { setTicker(e.target.value); setQuery(e.target.value); }}
         />
         <select value={market} onChange={(e) => setMarket(e.target.value)}>
@@ -415,13 +481,15 @@ export default function Dashboard({ user, onLogout }) {
         >
           {watchlist.some((w) => w.ticker === ticker.trim().toUpperCase()) ? '★ Saved' : '☆ Save Stock'}
         </button>
-        <button
-          type="button"
-          className="dx-btn ghost"
-          onClick={() => setTab('fundamental')}
-        >
-          ⇄ Add Peer Compare
+        <button type="button" className="dx-btn ghost" onClick={() => setTab('compare')}>
+          + Add Peer Compare
         </button>
+        <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 8 }}>
+          <RiskProfileSelector value={riskProfile} onChange={setRiskProfile} />
+          <AudioSummaryButton
+            text={`Stock overview for ${result?.ticker || ticker}. Current price ${last ? fmt(last.close) : 'pending'}. Risk profile is ${riskProfile}.`}
+          />
+        </div>
       </form>
 
       {/* Body */}
@@ -448,16 +516,13 @@ export default function Dashboard({ user, onLogout }) {
                 >
                   {w.ticker}
                 </button>
-                <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <Badge label="low" />
-                  <button
-                    aria-label={`Remove ${w.ticker}`}
-                    style={{ background: 'none', border: 0, color: 'var(--muted)', cursor: 'pointer', padding: 0 }}
-                    onClick={() => updateList(`/watchlist/${encodeURIComponent(w.ticker)}`, 'DELETE')}
-                  >
-                    ✕
-                  </button>
-                </span>
+                <button
+                  aria-label={`Remove ${w.ticker}`}
+                  style={{ background: 'none', border: 0, color: 'var(--muted)', cursor: 'pointer', padding: 0 }}
+                  onClick={() => updateList(`/watchlist/${encodeURIComponent(w.ticker)}`, 'DELETE')}
+                >
+                  ✕
+                </button>
               </div>
             ))}
             {!watchlist.length && <span className="dx-muted" style={{ paddingLeft: 4 }}>No saved stocks</span>}
@@ -466,13 +531,15 @@ export default function Dashboard({ user, onLogout }) {
           <div>
             <h4>🔀 Multi-Agent Pipeline</h4>
             <div className="dx-pipe">
-              <span>{last ? '✅' : '○'} Fetch OHLCV Data</span>
+              <span>{last ? '🟢' : '○'} Supervisor Agent</span>
               {AGENTS.map(([id, label]) => (
                 <span key={id}>
-                  {agents[id]?.status === 'success' ? '✅' : '○'} {label.split(' ')[0]} Agent
+                  {agents[id]?.status === 'success' ? '🟢' : '○'} {label}
                 </span>
               ))}
-              <span>{result?.research_report ? '✅' : '○'} Consolidated Report</span>
+              <span>{pdfAnalysis ? '🟢' : '🟡'} PDF / Earnings Analyzer Agent</span>
+              <span>🟢 Portfolio Agent</span>
+              <span>🟢 Alert & Rules Agent</span>
             </div>
           </div>
         </aside>
@@ -492,14 +559,7 @@ export default function Dashboard({ user, onLogout }) {
 
           {error && <div className="dx-err">{error}</div>}
 
-          <div className="dx-heading">
-            <h2>{headingMap[tab]}</h2>
-            {result && tab === 'report' && (
-              <span className="dx-pill ok">✓ Supervisor Validated</span>
-            )}
-          </div>
-
-          {/* Navigation Tabs */}
+          {/* 11 Navigation Tabs */}
           <div className="dx-tabs">
             {TABS.map(([id, label]) => (
               <button key={id} className={`dx-tab ${tab === id ? 'active' : ''}`} onClick={() => setTab(id)}>
@@ -508,185 +568,180 @@ export default function Dashboard({ user, onLogout }) {
             ))}
           </div>
 
-          {tab === 'db' && (
-            <div className="dx-card">
-              <h3>Database Schema Status ({schema?.database || 'loading'})</h3>
-              {result && <p className="dx-muted">Latest synced: Task #{result.task_id} ({result.ticker})</p>}
-              <div className="dx-kpis" style={{ marginTop: 10 }}>
-                {(schema?.tables || []).map((tb) => (
-                  <div key={tb.name} className="dx-kpi">
-                    <div className="lbl">{tb.name}</div>
-                    <div className="val">{tb.row_count} rows</div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {tab !== 'db' && !result && (
-            <div className="dx-card" style={{ textAlign: 'center', padding: 48 }}>
-              <p className="dx-muted">
-                {busy ? 'Multi-agent pipeline running…' : 'Enter a ticker (e.g. INFY, TCS) and click Run Research.'}
-              </p>
-            </div>
-          )}
-
-          {/* TAB 1: MARKET DATA */}
-          {tab === 'market' && last && (
+          {/* TAB 1: MARKET DATA (Reference Screenshot Layout) */}
+          {tab === 'market' && (
             <>
-              <div className="dx-kpis">
-                <div className="dx-kpi">
-                  <div className="lbl">Current Price</div>
-                  <div className="val">{cur}{fmt(last.close)}</div>
-                  <div className="sub" style={{ color: change >= 0 ? 'var(--green)' : 'var(--red)' }}>
-                    {change >= 0 ? '▲' : '▼'} {change.toFixed(2)}% (Day Change)
-                  </div>
+              <div className="dx-overview-grid">
+                <div className="dx-card">
+                  <h3>Stock Overview: {result?.ticker || ticker}</h3>
+                  {last ? (
+                    <div className="dx-kpis" style={{ gridTemplateColumns: '1fr 1fr' }}>
+                      <div>
+                        <div className="dx-muted">Current Price</div>
+                        <div style={{ fontSize: 22, fontWeight: 800 }}>{cur}{fmt(last.close)}</div>
+                        <div style={{ fontSize: 11.5, color: change >= 0 ? 'var(--green)' : 'var(--red)' }}>
+                          {change >= 0 ? '▲' : '▼'} {change.toFixed(2)}%
+                        </div>
+                      </div>
+                      <div>
+                        <div className="dx-muted">Period High / Low</div>
+                        <div style={{ fontSize: 14.5, fontWeight: 700, marginTop: 4 }}>
+                          {cur}{fmt(Math.min(...rows.map((r) => r.low)))} – {cur}{fmt(Math.max(...rows.map((r) => r.high)))}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="dx-muted">Total Records</div>
+                        <div style={{ fontSize: 15, fontWeight: 700 }}>{rows.length} Days</div>
+                      </div>
+                      <div>
+                        <div className="dx-muted">Data Quality</div>
+                        <div style={{ fontSize: 15, fontWeight: 700, color: result.source?.live ? 'var(--green)' : 'var(--amber)' }}>
+                          {result.source?.live ? 'Verified ✓' : 'Sample'}
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <p className="dx-muted">{busy ? 'Running multi-agent analysis…' : 'Search a ticker and click Run Research.'}</p>
+                  )}
                 </div>
-                <div className="dx-kpi">
-                  <div className="lbl">Period High / Low</div>
-                  <div className="val" style={{ fontSize: 16 }}>
-                    {cur}{fmt(Math.max(...rows.map((r) => r.high)))} / {cur}{fmt(Math.min(...rows.map((r) => r.low)))}
+
+                {/* 6 Mini Summary Cards */}
+                <div className="dx-mini-grid">
+                  <div className="dx-mini-card" onClick={() => setTab('fundamental')}>
+                    <div className="t">📊 Fundamental</div>
+                    <div className="v" style={{ color: 'var(--green)' }}>{agents?.fundamental?.label || 'Pending'}</div>
+                    <div className="s">{targetPeer?.roe_pct != null ? `${targetPeer.roe_pct}% ROE` : 'Click for matrix'}</div>
                   </div>
-                  <div className="sub">{PERIODS[result.period] || result.period} Trading Range</div>
-                </div>
-                <div className="dx-kpi">
-                  <div className="lbl">Data Quality</div>
-                  <div className="val" style={{ color: result.source.live ? 'var(--green)' : 'var(--amber)' }}>
-                    {result.source.live ? 'Verified ✓' : 'Sample'}
+                  <div className="dx-mini-card" onClick={() => setTab('technical')}>
+                    <div className="t">📈 Technical</div>
+                    <div className="v" style={{ color: 'var(--cyan)' }}>{agents?.technical?.label || 'Pending'}</div>
+                    <div className="s">SMA / RSI / MACD</div>
                   </div>
-                  <div className="sub">Via Yahoo Finance</div>
-                </div>
-                <div className="dx-kpi">
-                  <div className="lbl">Total Records</div>
-                  <div className="val">{rows.length} Days</div>
-                  <div className="sub">Period: {PERIODS[result.period] || result.period} (Daily OHLCV)</div>
+                  <div className="dx-mini-card" onClick={() => setTab('news')}>
+                    <div className="t">📰 News</div>
+                    <div className="v">{agents?.news?.label || 'Pending'}</div>
+                    <div className="s">{newsArticles.length} Articles</div>
+                  </div>
+                  <div className="dx-mini-card" onClick={() => setTab('risk')}>
+                    <div className="t">⚠ Risk</div>
+                    <div className="v" style={{ color: 'var(--amber)' }}>{agents?.risk?.label || 'Pending'}</div>
+                    <div className="s">{maxDD !== 'N/A' ? `${maxDD}% Max DD` : '1-Sigma bands'}</div>
+                  </div>
+                  <div className="dx-mini-card" onClick={() => setTab('pdf')}>
+                    <div className="t">📄 PDF Analyzer</div>
+                    <div className="v" style={{ color: 'var(--pink)' }}>{pdfAnalysis ? 'Parsed' : 'Ready'}</div>
+                    <div className="s">{pdfAnalysis ? pdfAnalysis.filename : 'Upload earnings PDF'}</div>
+                  </div>
+                  <div className="dx-mini-card" onClick={() => setTab('portfolio')}>
+                    <div className="t">💼 Virtual Portfolio</div>
+                    <div className="v">₹{fmt(portfolio.cash)}</div>
+                    <div className="s" style={{ color: totalPnl >= 0 ? 'var(--green)' : 'var(--red)' }}>
+                      P&L: {totalPnl >= 0 ? '+' : ''}₹{fmt(totalPnl)}
+                    </div>
+                  </div>
                 </div>
               </div>
 
-              <Chart
-                title={`Price & Volume Chart (${result.ticker} - ${result.market}, ${PERIODS[result.period] || result.period})`}
-                dates={rows.map((r) => r.date)}
-                lines={[
-                  ['Close', rows.map((r) => r.close), 'var(--cyan)'],
-                  ...(charts?.sma20 ? [['SMA 20', charts.sma20, 'var(--amber)']] : []),
-                  ...(charts?.sma50 ? [['SMA 50', charts.sma50, 'var(--green)']] : []),
-                ]}
-                height={230}
-              />
+              {/* Bottom Grid: Chart + Quick Compare & Active Alerts */}
+              {last && (
+                <div className="dx-chart-grid">
+                  <Chart
+                    title={`Price, Volume & Moving Averages (${result.ticker} - ${result.market})`}
+                    dates={rows.map((r) => r.date)}
+                    lines={[
+                      ['Close', rows.map((r) => r.close), 'var(--cyan)'],
+                      ...(charts?.sma20 ? [['SMA 20', charts.sma20, 'var(--amber)']] : []),
+                      ...(charts?.sma50 ? [['SMA 50', charts.sma50, 'var(--green)']] : []),
+                    ]}
+                    height={230}
+                  />
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                    <div className="dx-card">
+                      <h3>{targetPeer?.ticker || result.ticker} vs {rivalPeer?.ticker || compareTicker} Quick Compare</h3>
+                      <table className="dx-tbl">
+                        <thead>
+                          <tr>
+                            <th className="left">Metric</th>
+                            <th>{targetPeer?.ticker || result.ticker}</th>
+                            <th>{rivalPeer?.ticker || compareTicker}</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr>
+                            <td className="left">P/E</td>
+                            <td>{targetPeer?.pe_ratio ?? 'N/A'}</td>
+                            <td>{rivalPeer?.pe_ratio ?? 'N/A'}</td>
+                          </tr>
+                          <tr>
+                            <td className="left">ROE</td>
+                            <td>{targetPeer?.roe_pct != null ? `${targetPeer.roe_pct}%` : 'N/A'}</td>
+                            <td>{rivalPeer?.roe_pct != null ? `${rivalPeer.roe_pct}%` : 'N/A'}</td>
+                          </tr>
+                          <tr>
+                            <td className="left">Net Margin</td>
+                            <td>{targetPeer?.net_margin_pct != null ? `${targetPeer.net_margin_pct}%` : 'N/A'}</td>
+                            <td>{rivalPeer?.net_margin_pct != null ? `${rivalPeer.net_margin_pct}%` : 'N/A'}</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
 
-              <div className="dx-card">
-                <h3>Volume Profile</h3>
-                <svg viewBox="0 0 760 70" preserveAspectRatio="none" style={{ width: '100%', height: 70 }}>
-                  {rows.map((r, i) => (
-                    <rect
-                      key={r.date}
-                      x={(i * 760) / rows.length}
-                      y={70 - (r.volume / maxVol) * 68}
-                      width={(760 / rows.length) * 0.7}
-                      height={(r.volume / maxVol) * 68}
-                      fill="var(--blue)"
-                      opacity="0.75"
-                    />
-                  ))}
-                </svg>
-              </div>
-
-              <div className="dx-card">
-                <h3>Historical OHLCV Data Table</h3>
-                <div className="dx-tbl-wrap">
-                  <table className="dx-tbl">
-                    <thead>
-                      <tr>{['Date', 'Open', 'High', 'Low', 'Close', 'Volume'].map((h) => <th key={h}>{h}</th>)}</tr>
-                    </thead>
-                    <tbody>
-                      {[...rows].reverse().map((r) => (
-                        <tr key={r.date}>
-                          <td>{r.date}</td>
-                          <td>{fmt(r.open)}</td>
-                          <td>{fmt(r.high)}</td>
-                          <td>{fmt(r.low)}</td>
-                          <td><b>{fmt(r.close)}</b></td>
-                          <td>{short(r.volume)}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                    <div className="dx-card">
+                      <h3>Active Alerts: {alerts.length} Rules Set</h3>
+                      <ul className="dx-list" style={{ marginTop: 4 }}>
+                        {alerts.slice(0, 3).map((a) => (
+                          <li key={a.id} className="dx-row">
+                            <span>• <b>{a.ticker}</b>: {a.rule}</span>
+                            <Badge label="positive" />
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
                 </div>
-              </div>
+              )}
             </>
           )}
 
           {/* TAB 2: FUNDAMENTAL & PEER MATRIX */}
           {tab === 'fundamental' && result && agents.fundamental && (
-            <>
-              <div className="dx-card">
-                <h3>
-                  <span>Peer Benchmark Comparison Matrix</span>
-                  <Badge label={agents.fundamental.label} />
-                </h3>
-                {peers.length > 0 ? (
-                  <div className="dx-tbl-wrap">
-                    <table className="dx-tbl">
-                      <thead>
-                        <tr>
-                          <th className="left">Company</th>
-                          <th className="left">Ticker</th>
-                          <th>P/E Ratio</th>
-                          <th>P/B Ratio</th>
-                          <th>ROE (%)</th>
-                          <th>Net Margin (%)</th>
-                          <th>Debt / Equity</th>
-                          <th>Rev Growth</th>
-                          <th>Rank</th>
+            <div className="dx-card">
+              <h3><span>Peer Benchmark Comparison Matrix</span><Badge label={agents.fundamental.label} /></h3>
+              {peers.length > 0 ? (
+                <div className="dx-tbl-wrap">
+                  <table className="dx-tbl">
+                    <thead>
+                      <tr>
+                        <th className="left">Company</th>
+                        <th className="left">Ticker</th>
+                        <th>P/E</th>
+                        <th>P/B</th>
+                        <th>ROE (%)</th>
+                        <th>Net Margin (%)</th>
+                        <th>Debt/Eq</th>
+                        <th>Rev Growth</th>
+                        <th>Rank</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {peers.map((p) => (
+                        <tr key={p.ticker} className={p.is_target ? 'target' : ''}>
+                          <td className="left">{p.company}</td>
+                          <td className="left">{p.ticker}</td>
+                          <td>{p.pe_ratio ?? 'N/A'}</td>
+                          <td>{p.pb_ratio ?? 'N/A'}</td>
+                          <td>{p.roe_pct != null ? `${p.roe_pct}%` : 'N/A'}</td>
+                          <td>{p.net_margin_pct != null ? `${p.net_margin_pct}%` : 'N/A'}</td>
+                          <td>{p.debt_to_equity ?? 'N/A'}</td>
+                          <td>{p.rev_growth_pct != null ? `${p.rev_growth_pct}%` : 'N/A'}</td>
+                          <td>#{p.rank}</td>
                         </tr>
-                      </thead>
-                      <tbody>
-                        {peers.map((p) => (
-                          <tr key={p.ticker} className={p.is_target ? 'target' : ''}>
-                            <td className="left">{p.company}</td>
-                            <td className="left">{p.ticker}</td>
-                            <td>{p.pe_ratio ?? 'N/A'}</td>
-                            <td>{p.pb_ratio ?? 'N/A'}</td>
-                            <td>{p.roe_pct != null ? `${p.roe_pct}%` : 'N/A'}</td>
-                            <td>{p.net_margin_pct != null ? `${p.net_margin_pct}%` : 'N/A'}</td>
-                            <td>{p.debt_to_equity ?? 'N/A'}</td>
-                            <td>{p.rev_growth_pct != null ? `${p.rev_growth_pct}%` : 'N/A'}</td>
-                            <td>#{p.rank}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                ) : (
-                  <p className="dx-muted">Peer data unavailable for {result.ticker}.</p>
-                )}
-              </div>
-
-              <div className="dx-two">
-                <div className="dx-card">
-                  <h3>1-Sigma Forward Scenario Projection</h3>
-                  <div className="dx-kpis">
-                    <div className="dx-kpi">
-                      <div className="lbl">Volatility (Ann.)</div>
-                      <div className="val">{volAnnual.toFixed(2)}%</div>
-                    </div>
-                    <div className="dx-kpi">
-                      <div className="lbl">Max Drawdown</div>
-                      <div className="val">{maxDD}%</div>
-                    </div>
-                  </div>
-                  <ScenarioChart rows={rows} lowBand={lowBand} highBand={highBand} cur={cur} />
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
-
-                <div className="dx-card">
-                  <h3>Comparative Fundamental Insights</h3>
-                  <p className="dx-muted">{agents.fundamental.summary}</p>
-                  <ul className="dx-list">
-                    {(agents.fundamental.insights || []).map((x) => <li key={x}>{x}</li>)}
-                  </ul>
-                </div>
-              </div>
-            </>
+              ) : <p className="dx-muted">Peer data unavailable for {result.ticker}.</p>}
+            </div>
           )}
 
           {/* TAB 3: TECHNICAL */}
@@ -702,127 +757,184 @@ export default function Dashboard({ user, onLogout }) {
               </div>
               {charts && (
                 <>
-                  <Chart
-                    title="Price & Moving Averages (Close vs SMA 20 vs SMA 50 vs EMA 12)"
-                    dates={charts.dates}
-                    lines={[
-                      ['Close', charts.close, 'var(--cyan)'],
-                      ['SMA 20', charts.sma20, 'var(--amber)'],
-                      ['SMA 50', charts.sma50, 'var(--green)'],
-                      ['EMA 12', charts.ema12, 'var(--pink)'],
-                    ]}
-                  />
-                  <Chart
-                    title="Relative Strength Index (RSI 14)"
-                    dates={charts.dates}
-                    refs={[30, 70]}
-                    lines={[['RSI 14', charts.rsi14, 'var(--blue)']]}
-                    height={165}
-                  />
-                  <Chart
-                    title="MACD & Signal Line"
-                    dates={charts.dates}
-                    refs={[0]}
-                    lines={[
-                      ['MACD', charts.macd, 'var(--blue)'],
-                      ['Signal', charts.macd_signal, 'var(--amber)'],
-                    ]}
-                    height={165}
-                  />
+                  <Chart title="Price & Moving Averages" dates={charts.dates} lines={[['Close', charts.close, 'var(--cyan)'], ['SMA 20', charts.sma20, 'var(--amber)'], ['SMA 50', charts.sma50, 'var(--green)'], ['EMA 12', charts.ema12, 'var(--pink)']]} />
+                  <Chart title="RSI (14)" dates={charts.dates} refs={[30, 70]} lines={[['RSI 14', charts.rsi14, 'var(--blue)']]} height={160} />
+                  <Chart title="MACD & Signal" dates={charts.dates} refs={[0]} lines={[['MACD', charts.macd, 'var(--blue)'], ['Signal', charts.macd_signal, 'var(--amber)']]} height={160} />
                 </>
               )}
             </>
           )}
 
-          {/* TAB 4: NEWS & SENTIMENT */}
+          {/* TAB 4: NEWS */}
           {tab === 'news' && result && agents.news && (
-            <>
-              <div className="dx-kpis">
-                <div className="dx-kpi">
-                  <div className="lbl">Articles Evaluated</div>
-                  <div className="val">{newsArticles.length}</div>
-                  <div className="sub">Recent verified news</div>
-                </div>
-                <div className="dx-kpi">
-                  <div className="lbl">Positive Articles</div>
-                  <div className="val" style={{ color: 'var(--green)' }}>{posCount}</div>
-                  <div className="sub">Bullish signals</div>
-                </div>
-                <div className="dx-kpi">
-                  <div className="lbl">Negative Articles</div>
-                  <div className="val" style={{ color: 'var(--red)' }}>{negCount}</div>
-                  <div className="sub">Bearish signals</div>
-                </div>
-                <div className="dx-kpi">
-                  <div className="lbl">Neutral Articles</div>
-                  <div className="val" style={{ color: 'var(--amber)' }}>{neuCount}</div>
-                  <div className="sub">Market commentary</div>
-                </div>
-              </div>
+            <div className="dx-card">
+              <h3><span>Latest Articles & Sentiment</span><Badge label={agents.news.label} /></h3>
+              <ul className="dx-list">
+                {newsArticles.map((a) => (
+                  <li key={a.url}>
+                    <div className="dx-row">
+                      <a className="dx-link" href={a.url} target="_blank" rel="noreferrer">{a.title}</a>
+                      <Badge label={a.sentiment} />
+                    </div>
+                    <span className="dx-muted">{a.source} • {a.date}</span>
+                  </li>
+                ))}
+                {!newsArticles.length && <li>No recent articles found.</li>}
+              </ul>
+            </div>
+          )}
 
+          {/* TAB 5: RISK */}
+          {tab === 'risk' && result && agents.risk && (
+            <div className="dx-two">
               <div className="dx-card">
-                <h3>
-                  <span>Latest Articles & Sentiment</span>
-                  <Badge label={agents.news.label} />
-                </h3>
+                <h3>1-Sigma Forward Scenario Band</h3>
+                <ScenarioChart rows={rows} lowBand={lowBand} highBand={highBand} cur={cur} />
+              </div>
+              <div className="dx-card">
+                <h3>Risk Insights <Badge label={agents.risk.label} /></h3>
                 <ul className="dx-list">
-                  {newsArticles.map((a) => (
-                    <li key={a.url}>
-                      <div className="dx-row">
-                        <a className="dx-link" href={a.url} target="_blank" rel="noreferrer">{a.title}</a>
-                        <Badge label={a.sentiment} />
-                      </div>
-                      <span className="dx-muted" style={{ display: 'block', marginTop: 4 }}>
-                        {a.source} • {a.date}
-                      </span>
-                    </li>
-                  ))}
-                  {!newsArticles.length && <li>No recent articles found.</li>}
+                  {(agents.risk.insights || []).map((x) => <li key={x}>{x}</li>)}
                 </ul>
               </div>
-            </>
+            </div>
           )}
 
-          {/* TAB 5: RISK & SCENARIOS */}
-          {tab === 'risk' && result && agents.risk && (
-            <>
-              <div className="dx-kpis">
-                <div className="dx-kpi">
-                  <div className="lbl">Annualized Volatility</div>
-                  <div className="val">{volAnnual.toFixed(2)}%</div>
-                </div>
-                <div className="dx-kpi">
-                  <div className="lbl">Max Drawdown</div>
-                  <div className="val" style={{ color: 'var(--red)' }}>{maxDD}%</div>
-                </div>
-                <div className="dx-kpi">
-                  <div className="lbl">Bearish (-1σ, 1M)</div>
-                  <div className="val">{lowBand != null ? `${cur}${fmt(lowBand)}` : 'N/A'}</div>
-                </div>
-                <div className="dx-kpi">
-                  <div className="lbl">Bullish (+1σ, 1M)</div>
-                  <div className="val" style={{ color: 'var(--green)' }}>{highBand != null ? `${cur}${fmt(highBand)}` : 'N/A'}</div>
-                </div>
-              </div>
-
-              <div className="dx-two">
-                <div className="dx-card">
-                  <h3>1-Sigma Forward Scenario Band</h3>
-                  <ScenarioChart rows={rows} lowBand={lowBand} highBand={highBand} cur={cur} />
-                </div>
-                <div className="dx-card">
-                  <h3>Risk Insights <Badge label={agents.risk.label} /></h3>
-                  <ul className="dx-list">
-                    {(agents.risk.insights || []).map((x) => <li key={x}>{x}</li>)}
-                  </ul>
-                </div>
-              </div>
-            </>
-          )}
-
-          {/* TAB 6: FULL RESEARCH REPORT */}
+          {/* TAB 6: FULL REPORT */}
           {tab === 'report' && result && (
             <ReportView report={result.research_report} taskId={result.task_id} theme={T} />
+          )}
+
+          {/* TAB 7: COMPARATIVE ANALYSIS */}
+          {tab === 'compare' && (
+            <div className="dx-card">
+              <h3>Comparative Analysis</h3>
+              <div className="dx-row" style={{ marginBottom: 12 }}>
+                <span className="dx-muted">Compare <b>{result?.ticker || ticker}</b> against peer:</span>
+                <input className="dx-input" value={compareTicker} onChange={(e) => setCompareTicker(e.target.value.toUpperCase())} placeholder="e.g. INFY" />
+              </div>
+              {peers.length >= 2 ? (
+                <table className="dx-tbl">
+                  <thead>
+                    <tr><th className="left">Company</th><th>P/E</th><th>P/B</th><th>ROE (%)</th><th>Net Margin (%)</th></tr>
+                  </thead>
+                  <tbody>
+                    {peers.slice(0, 4).map((p) => (
+                      <tr key={p.ticker} className={p.is_target ? 'target' : ''}>
+                        <td className="left">{p.company} ({p.ticker})</td>
+                        <td>{p.pe_ratio ?? 'N/A'}</td>
+                        <td>{p.pb_ratio ?? 'N/A'}</td>
+                        <td>{p.roe_pct != null ? `${p.roe_pct}%` : 'N/A'}</td>
+                        <td>{p.net_margin_pct != null ? `${p.net_margin_pct}%` : 'N/A'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              ) : <p className="dx-muted">Run Research on a stock first to populate peer comparison metrics.</p>}
+            </div>
+          )}
+
+          {/* TAB 8: PAPER TRADING PORTFOLIO */}
+          {tab === 'portfolio' && (
+            <>
+              <div className="dx-kpis">
+                <div className="dx-kpi"><div className="lbl">Virtual Cash Balance</div><div className="val">₹{fmt(portfolio.cash)}</div></div>
+                <div className="dx-kpi"><div className="lbl">Holdings Value</div><div className="val">₹{fmt(totalHoldingsVal)}</div></div>
+                <div className="dx-kpi">
+                  <div className="lbl">Unrealized P&L</div>
+                  <div className="val" style={{ color: totalPnl >= 0 ? 'var(--green)' : 'var(--red)' }}>
+                    {totalPnl >= 0 ? '+' : ''}₹{fmt(totalPnl)}
+                  </div>
+                </div>
+              </div>
+              <div className="dx-card">
+                <h3>Paper Trade: {result?.ticker || ticker} {last ? `(${cur}${fmt(last.close)})` : ''}</h3>
+                <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 12 }}>
+                  <input className="dx-input" type="number" min="1" value={tradeQty} onChange={(e) => setTradeQty(e.target.value)} style={{ width: 90 }} />
+                  <button className="dx-btn" style={{ background: 'var(--green)' }} onClick={() => executePaperTrade('BUY')}>Buy</button>
+                  <button className="dx-btn" style={{ background: 'var(--red)' }} onClick={() => executePaperTrade('SELL')}>Sell</button>
+                  <span className="dx-muted">(Demo virtual balance — resets on refresh)</span>
+                </div>
+                <table className="dx-tbl">
+                  <thead><tr><th className="left">Ticker</th><th>Qty</th><th>Avg Price</th><th>LTP</th><th>P&L</th></tr></thead>
+                  <tbody>
+                    {portfolio.holdings.map((h) => {
+                      const pnl = (h.ltp - h.avg) * h.qty;
+                      return (
+                        <tr key={h.ticker}>
+                          <td className="left"><b>{h.ticker}</b></td>
+                          <td>{h.qty}</td>
+                          <td>₹{fmt(h.avg)}</td>
+                          <td>₹{fmt(h.ltp)}</td>
+                          <td style={{ color: pnl >= 0 ? 'var(--green)' : 'var(--red)' }}>{pnl >= 0 ? '+' : ''}₹{fmt(pnl)}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
+
+          {/* TAB 9: PDF / EARNINGS ANALYZER */}
+          {tab === 'pdf' && (
+            <div className="dx-card">
+              <h3>PDF / Earnings Analyzer</h3>
+              <p className="dx-muted">Upload a quarterly earnings PDF or annual report to extract highlights and red flags.</p>
+              <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginTop: 10 }}>
+                <input type="file" accept=".pdf" onChange={(e) => setPdfFile(e.target.files?.[0] || null)} />
+                <button className="dx-btn" disabled={!pdfFile || pdfBusy} onClick={handlePdfUpload}>
+                  {pdfBusy ? 'Analyzing…' : 'Analyze PDF'}
+                </button>
+              </div>
+              {pdfAnalysis && (
+                <div style={{ marginTop: 14 }}>
+                  <p><b>File:</b> {pdfAnalysis.filename}</p>
+                  <p className="dx-muted">{pdfAnalysis.summary}</p>
+                  <ul className="dx-list">
+                    {(pdfAnalysis.highlights || []).map((h) => <li key={h}>✅ {h}</li>)}
+                    {(pdfAnalysis.red_flags || []).map((r) => <li key={r}>⚠ {r}</li>)}
+                  </ul>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* TAB 10: ALERTS & AUTOMATION */}
+          {tab === 'alerts' && (
+            <div className="dx-card">
+              <h3>Alerts & Automation</h3>
+              <form onSubmit={addAlert} style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
+                <input className="dx-input" style={{ flex: 1 }} value={newAlertRule} onChange={(e) => setNewAlertRule(e.target.value)} placeholder="e.g. Price > ₹4,100 or RSI < 30" />
+                <button className="dx-btn">Add Rule</button>
+              </form>
+              <ul className="dx-list">
+                {alerts.map((a) => (
+                  <li key={a.id} className="dx-row">
+                    <span><b>{a.ticker}</b> — {a.rule}</span>
+                    <span style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                      <Badge label="positive" />
+                      <button className="dx-btn danger" style={{ padding: '2px 7px' }} onClick={() => setAlerts((list) => list.filter((x) => x.id !== a.id))}>✕</button>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {/* TAB 11: DATABASE */}
+          {tab === 'db' && (
+            <div className="dx-card">
+              <h3>Database Schema Status ({schema?.database || 'loading'})</h3>
+              <div className="dx-kpis" style={{ marginTop: 10 }}>
+                {(schema?.tables || []).map((tb) => (
+                  <div key={tb.name} className="dx-kpi">
+                    <div className="lbl">{tb.name}</div>
+                    <div className="val">{tb.row_count} rows</div>
+                  </div>
+                ))}
+              </div>
+            </div>
           )}
         </main>
       </div>
@@ -830,6 +942,7 @@ export default function Dashboard({ user, onLogout }) {
       {/* Floating AI Analyst Chatbot */}
       <AiChatbot
         ticker={result?.ticker || ticker}
+        peerTicker={rivalPeer?.ticker || compareTicker}
         riskProfile={riskProfile}
         reportContext={result}
         apiBase={BASE}
